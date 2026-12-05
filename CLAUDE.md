@@ -88,6 +88,19 @@ Languages: Chinese has HSK 2 and HSK 3 open, HSK 4 and HSK 5 locked (open them w
 * Premium, clean, uncluttered, generous negative space. Unique and consistent.
 * Status colours are Yotham's own five: Next grey, In Progress blue, Revision red, Almost Done deep green, Done green.
 
+## MPH Presenter (separate app in `presenter/`, since 5 December 2026)
+
+A second, independent app for presenting: Yotham's HTML presentations, interactive documents and PDFs on any device, with the phone as the remote for a big screen. Hosted at yothamwolde2-dev.github.io/mph/presenter/ (its own manifest, icon and service worker, scope `presenter/`; MPH's sw.js skips that folder). It does NOT use the MPH Supabase project: Yotham chose a separate Supabase account for it, and every person (friends too) connects their own project on first run (Project URL and anon or publishable key, stored in localStorage `mphp:cfg`, or fixed in `presenter/config.js`). Friends get the zip and host their own copy (Netlify Drop or GitHub Pages).
+
+* `presenter/js/cloud.js` Supabase: auth, table `pr_docs` (title, kind html|deck|pdf, path, size, slides, notes jsonb per slide index, opened_at), private bucket `presenter` with a folder per user id, offline copies in Cache Storage `mphp-docs-v1`. `probe()` explains connection problems in plain words.
+* `presenter/js/player.js` one controller for every document: MPH decks through `window.MPHDeck`, Reveal.js, other HTML by sections or by screen, PDF through vendored pdf.js 3.11.174 legacy (`js/vendor`, loaded on first PDF). HTML runs in a srcdoc iframe (same origin) with `window.MPH_HOST=1` injected so the deck hides its own controls.
+* `presenter/js/app.js` library (upload, drag and drop, open without saving, rename, download, delete), viewer (dock bottom right: counter, Script, Remote, Full screen; script panel with per slide editing saved to `notes`), remote mode (big left and right arrows, script in the middle, Full screen and Grid, timer, target picker), screen mode `#/screen`. Devices find each other with Supabase Realtime presence on the private channel `mphp-<user id>` (falls back to `mphp-<user id>-open` if private fails); commands go by broadcast (`open`, `go`, `full`) to one device id. Device id is per window (sessionStorage), the name is per device (`mphp:name`).
+* `presenter/kit/mph-deck.js` the MPH DECK KIT: the engine pasted into every presentation (body `.mph-deck`, `data-mode` slides 1920x1080 or document, `section.slide` with `data-title`, `aside.notes` script, `.step` build ups, `.is-active`). Standalone it draws Script and Remote buttons, remote mode, grid and full screen; hosted it only exposes `MPHDeck` (go, next, prev, slides, steps, on, grid).
+* `presenter/kit/prompt.src.md` the Claude prompt Yotham gives Claude so every deck follows the standard (his design rules: no dashes, no decorative lines, no italics, one body size). `presenter/kit/welcome.src.html` the built in tour.
+* `presenter/setup.sql` the Supabase setup (table, bucket, storage and realtime policies; safe to rerun; verified on 5 Dec 2026 in a rolled back transaction).
+* `presenter/tools/guide.src.html` the setup guide for every device and Supabase; `python3 presenter/tools/build.py [zip]` builds `guide.html` (with the SQL), `kit/welcome.html`, the prompt, and the friends zip (Start here.html, Supabase setup.sql, Claude prompt, Example presentation, MPH Presenter app folder).
+* Release: bump `VERSION` in app.js, every `?v=` in presenter/index.html, js imports and sw.js, and `V` in presenter/sw.js; rebuild with build.py.
+
 ## Roadmap
 
 1. Foundation (0.1): Home, Projects, Tasks, Week, Learning, Library with HTML reader, Settings, undo and redo, sync. Done.

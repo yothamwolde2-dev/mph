@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MPH Presenter setup guide</title>
+<meta name="theme-color" content="#050607">
+<style>
+@font-face{font-family:'Montserrat';font-weight:400;font-display:swap;src:url(fonts/montserrat-latin-400-normal.woff2) format('woff2'),url(MPH%20Presenter%20app/fonts/montserrat-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:600;font-display:swap;src:url(fonts/montserrat-latin-600-normal.woff2) format('woff2'),url(MPH%20Presenter%20app/fonts/montserrat-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:700;font-display:swap;src:url(fonts/montserrat-latin-700-normal.woff2) format('woff2'),url(MPH%20Presenter%20app/fonts/montserrat-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:800;font-display:swap;src:url(fonts/montserrat-latin-800-normal.woff2) format('woff2'),url(MPH%20Presenter%20app/fonts/montserrat-latin-800-normal.woff2) format('woff2')}
+:root{--ink:#0B0D10;--ink-2:#3A4250;--ink-3:rgba(11,13,16,.5);--green:#39B44A;--deep:#1B6E27;--edge:rgba(255,255,255,.8)}
+*{box-sizing:border-box}
+html{background:#D7DFE5;scroll-behavior:smooth}
+body{margin:0;font-family:'Montserrat','Segoe UI',system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-size:16px;line-height:1.65}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(1100px 680px at 6% -12%,#fff 0%,rgba(255,255,255,0) 62%),radial-gradient(760px 560px at 104% 112%,rgba(57,180,74,.15),rgba(57,180,74,0) 62%),linear-gradient(165deg,#E9EEF2 0%,#D6DEE5 55%,#C6D1D9 100%)}
+a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(11,13,16,.3)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 120px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px;align-items:start}
+nav{position:sticky;top:24px;display:flex;flex-direction:column;gap:2px}
+.wm{display:inline-flex;align-items:flex-end;gap:7px;line-height:1;margin:0 0 28px 12px}
+.wm b{font-weight:800;font-size:30px;letter-spacing:-.04em;line-height:.8}.wm i{width:7px;height:7px;background:var(--green);margin-bottom:1px}
+.wm span{font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3);margin-left:6px}
+nav a{text-decoration:none;font-weight:500;font-size:14px;color:var(--ink-2);padding:9px 12px;border-radius:12px;display:flex;gap:12px}
+nav a em{font-style:normal;font-weight:700;color:var(--ink-3);min-width:20px;font-variant-numeric:tabular-nums}
+nav a:hover{background:rgba(255,255,255,.6);color:var(--ink)}
+.hero{border-radius:32px;padding:clamp(28px,4vw,52px);background:#050607;color:#fff;position:relative;overflow:hidden;box-shadow:0 36px 70px -36px rgba(0,0,0,.6)}
+.hero::before{content:'';position:absolute;width:820px;height:820px;right:-260px;bottom:-560px;border-radius:50%;background:radial-gradient(circle,rgba(57,180,74,.6),rgba(27,110,39,.18) 42%,rgba(0,0,0,0) 68%)}
+.hero>*{position:relative}
+.k{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3)}
+.hero .k{color:rgba(255,255,255,.5)}
+h1{font-size:clamp(34px,5vw,60px);line-height:1;font-weight:800;letter-spacing:-.035em;margin:14px 0 0}
+.hero p{color:rgba(255,255,255,.7);max-width:58ch;margin:18px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.facts span{padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.08);font-size:13px;font-weight:600}
+section{margin-top:22px;border-radius:28px;padding:clamp(24px,3vw,38px);background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 24px 48px -30px rgba(25,40,55,.38);scroll-margin-top:20px}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.1;font-weight:800;letter-spacing:-.025em;margin:10px 0 6px}
+h3{font-size:17px;font-weight:700;margin:26px 0 6px}
+p{margin:10px 0 0;color:var(--ink-2)}
+ol.steps{list-style:none;counter-reset:s;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+ol.steps>li{counter-increment:s;position:relative;padding:16px 18px 16px 62px;border-radius:18px;background:rgba(255,255,255,.72)}
+ol.steps>li::before{content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+ol.steps>li b{font-weight:700;color:var(--ink)}
+.path{display:inline;font-weight:700;color:var(--ink);background:rgba(57,180,74,.14);padding:1px 7px;border-radius:7px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;background:rgba(11,13,16,.07);padding:2px 7px;border-radius:7px;overflow-wrap:anywhere}
+.note{margin-top:18px;padding:16px 18px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(57,180,74,.5);font-size:15px;color:var(--ink-2)}
+.note b{color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tabs button{font:inherit;font-size:14px;font-weight:600;height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.6);cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pane{display:none}.pane.on{display:block}
+.copy{position:relative;margin-top:16px;border-radius:18px;background:#0B0D10;color:#E8ECEF;padding:20px 20px 20px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy button{position:absolute;top:12px;right:12px;font:600 12.5px 'Montserrat',system-ui,sans-serif;height:34px;padding:0 14px;border-radius:999px;border:0;background:#fff;color:#000;cursor:pointer}
+.qa{margin-top:12px;border-radius:18px;background:rgba(255,255,255,.72);padding:4px 18px}
+.qa summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none}
+.qa summary::-webkit-details-marker{display:none}
+.qa p{margin:0 0 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tile{border-radius:18px;background:rgba(255,255,255,.72);padding:18px}
+.tile b{display:block;font-size:15px}
+.tile p{font-size:14.5px;margin-top:6px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;gap:18px}nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.wm{width:100%;margin:6px 0 10px 4px}nav a{background:rgba(255,255,255,.55);padding:7px 12px}nav a em{display:none}.grid2{grid-template-columns:1fr}ol.steps>li{padding:14px 14px 14px 56px}ol.steps>li::before{left:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Steps">
+  <span class="wm"><b>MPH</b><i></i><span>Presenter</span></span>
+  <a href="#need"><em>0</em>What you need</a>
+  <a href="#supabase"><em>1</em>Create Supabase</a>
+  <a href="#sql"><em>2</em>Run the setup</a>
+  <a href="#email"><em>3</em>Sign in settings</a>
+  <a href="#keys"><em>4</em>Copy two values</a>
+  <a href="#online"><em>5</em>Put it online</a>
+  <a href="#connect"><em>6</em>Connect and sign up</a>
+  <a href="#install"><em>7</em>Add to every device</a>
+  <a href="#present"><em>8</em>Present with your phone</a>
+  <a href="#claude"><em>9</em>Make decks with Claude</a>
+  <a href="#help"><em>10</em>Get help</a>
+</nav>
+<main>
+  <header class="hero">
+    <span class="k">Setup guide</span>
+    <h1>MPH Presenter, ready in about twenty minutes.</h1>
+    <p>Your own presentation app: HTML presentations, interactive documents and PDFs on your phone, laptop and the big screen, with your phone as the remote. Everything runs on free accounts that belong to you.</p>
+    <div class="facts"><span>iPhone and iPad</span><span>Android</span><span>Mac</span><span>Windows</span><span>Free to run</span></div>
+  </header>
+
+  <section id="need"><span class="k">Step 0</span><h2>What you need</h2>
+    <p>Do the setup once, on a computer. After that, every device just opens the app.</p>
+    <div class="grid2">
+      <div class="tile"><b>The folder from the zip</b><p>Unzip it. Inside is the app folder called <span class="path">MPH Presenter app</span>, the file <span class="path">Supabase setup.sql</span>, the Claude prompt and this guide.</p></div>
+      <div class="tile"><b>A free Supabase account</b><p>Supabase keeps your account, your documents and the remote link. Free plan, no card needed.</p></div>
+      <div class="tile"><b>A free Netlify account</b><p>Netlify gives the app its web address so it can be installed on phones. You drag the folder in, nothing to type.</p></div>
+      <div class="tile"><b>Twenty minutes</b><p>Each step below says exactly where to click. Screens on these websites change from time to time; if something looks different, see step 10.</p></div>
+    </div>
+  </section>
+
+  <section id="supabase"><span class="k">Step 1</span><h2>Create your Supabase project</h2>
+    <ol class="steps">
+      <li>Go to <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> and choose <b>Start your project</b>. Sign up with GitHub or with your email.</li>
+      <li>If asked for an organization, give it any name, for example your own name, and keep the <b>Free</b> plan.</li>
+      <li>Choose <b>New project</b>. Name it <code>mph presenter</code>.</li>
+      <li>For <b>Database password</b>, choose <b>Generate a password</b> and save it somewhere safe. The app never asks for it.</li>
+      <li>For <b>Region</b>, pick the one closest to you, then choose <b>Create new project</b>. Wait about two minutes until the project is ready.</li>
+    </ol>
+    <p class="note"><b>Good to know.</b> The free plan allows two active projects per account. If the app is not used for a week, Supabase pauses the project; open the Supabase dashboard and choose Restore to wake it up.</p>
+  </section>
+
+  <section id="sql"><span class="k">Step 2</span><h2>Run the setup</h2>
+    <p>This creates your library, a private place for your files and the private channel the remote uses. Only you can see your things.</p>
+    <ol class="steps">
+      <li>In your project, open <span class="path">SQL Editor</span> in the left menu and choose <b>New query</b>.</li>
+      <li>Open the file <span class="path">Supabase setup.sql</span> from the zip in a text editor (TextEdit on Mac, Notepad on Windows), select everything and copy it. Or use the copy button below.</li>
+      <li>Paste it into the SQL Editor and press <b>Run</b>.</li>
+      <li>You should see <b>Success. No rows returned</b>. If Supabase asks whether to run a query with destructive operations, choose to run it: it only replaces its own rules.</li>
+    </ol>
+    <div class="copy" id="sqlbox"><button data-copy="sqlbox">Copy</button><span>Loading the setup SQL…</span></div>
+  </section>
+
+  <section id="email"><span class="k">Step 3</span><h2>Sign in settings</h2>
+    <p>By default Supabase sends a confirmation email to every new account. For a personal app the easiest choice is to switch that off.</p>
+    <ol class="steps">
+      <li>Open <span class="path">Authentication</span>, then <span class="path">Sign In / Providers</span> (on some dashboards: Providers, then Email).</li>
+      <li>Under <b>Email</b>, turn off <b>Confirm email</b> and save.</li>
+      <li>Prefer to keep confirmation on? Then after step 5, open <span class="path">Authentication</span>, <span class="path">URL Configuration</span>, and set <b>Site URL</b> to your app address, so the link in the email brings you back to the app.</li>
+    </ol>
+  </section>
+
+  <section id="keys"><span class="k">Step 4</span><h2>Copy two values</h2>
+    <p>The app needs the address of your project and its public key. The public key is safe to use in an app: your rules from step 2 protect your data.</p>
+    <ol class="steps">
+      <li>Open <span class="path">Project Settings</span> (the gear at the bottom of the left menu).</li>
+      <li>Under <span class="path">Data API</span> copy the <b>Project URL</b>. It looks like <code>https://abcdefghijklm.supabase.co</code>.</li>
+      <li>Under <span class="path">API Keys</span> copy the <b>anon public</b> key (a long text starting with <code>eyJ</code>), or the <b>Publishable key</b> starting with <code>sb_publishable_</code>. Either works.</li>
+      <li>Never use the key called <b>service_role</b> or <b>Secret</b>. That one is for servers only.</li>
+    </ol>
+  </section>
+
+  <section id="online"><span class="k">Step 5</span><h2>Put the app online</h2>
+    <p>Phones only install apps that have a real web address. Netlify gives you one for free.</p>
+    <div class="tabs" data-tabs="host"><button class="on" data-t="netlify">Netlify (easiest)</button><button data-t="github">GitHub Pages</button></div>
+    <div class="pane on" data-p="netlify"><ol class="steps">
+      <li>Create a free account at <a href="https://app.netlify.com/signup" target="_blank" rel="noopener">netlify.com</a> and sign in.</li>
+      <li>Open <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>.</li>
+      <li>Drag the folder <span class="path">MPH Presenter app</span> from the zip onto the page. Drag the folder itself, the one that contains <code>index.html</code>.</li>
+      <li>In a few seconds Netlify shows your address, like <code>https://wonderful-name-123.netlify.app</code>. That is your app.</li>
+      <li>Optional: in <span class="path">Site configuration</span>, choose <b>Change site name</b> to get a nicer address.</li>
+      <li>To update the app later, open the site in Netlify, then <span class="path">Deploys</span>, and drag the new folder onto it.</li>
+    </ol></div>
+    <div class="pane" data-p="github"><ol class="steps">
+      <li>Create a new public repository on <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>, for example <code>presenter</code>.</li>
+      <li>Choose <b>uploading an existing file</b> and drag in everything that is inside <span class="path">MPH Presenter app</span> (the files and folders, not the folder itself). Commit.</li>
+      <li>Open <span class="path">Settings</span>, <span class="path">Pages</span>, set the source to the <b>main</b> branch and the root folder, and save.</li>
+      <li>After a minute your app is at <code>https://yourname.github.io/presenter/</code>.</li>
+    </ol></div>
+  </section>
+
+  <section id="connect"><span class="k">Step 6</span><h2>Connect and create your account</h2>
+    <ol class="steps">
+      <li>Open your app address in a browser.</li>
+      <li>Paste the <b>Project URL</b> and the <b>key</b> from step 4 and choose <b>Connect</b>. The app checks them and tells you in plain words if something is missing.</li>
+      <li>Choose <b>I am new here, create an account</b>, enter your email and a password, and you are in.</li>
+      <li>On every other device: open the same address, paste the same two values once, and sign in with the same email and password.</li>
+    </ol>
+    <p class="note"><b>Skip the pasting on other devices.</b> Before step 5, open <code>config.js</code> inside the app folder with a text editor and fill in both values between the quotes. Then the app never asks for them.</p>
+  </section>
+
+  <section id="install"><span class="k">Step 7</span><h2>Add it to every device</h2>
+    <p>Installed, it opens full screen from its own icon, just like an app from the store.</p>
+    <div class="tabs" data-tabs="dev"><button class="on" data-t="ios">iPhone and iPad</button><button data-t="android">Android</button><button data-t="mac">Mac</button><button data-t="win">Windows</button></div>
+    <div class="pane on" data-p="ios"><ol class="steps"><li>Open your app address in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with the arrow).</li><li>Scroll and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open MPH Presenter from its new icon and sign in once.</li></ol></div>
+    <div class="pane" data-p="android"><ol class="steps"><li>Open your app address in <b>Chrome</b>.</li><li>Tap the menu with three dots at the top right.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>, then <b>Install</b>.</li><li>Open it from the icon and sign in once.</li></ol></div>
+    <div class="pane" data-p="mac"><ol class="steps"><li><b>Safari</b> (macOS Sonoma or newer): open the address, then <span class="path">File</span>, <b>Add to Dock</b>.</li><li><b>Chrome</b>: open the address and click the install icon at the right end of the address bar, or the menu, <span class="path">Cast, save and share</span>, <b>Install page as app</b>.</li><li>It now opens from the Dock and Launchpad in its own window.</li></ol></div>
+    <div class="pane" data-p="win"><ol class="steps"><li><b>Edge</b>: open the address, then the menu with three dots, <span class="path">Apps</span>, <b>Install this site as an app</b>.</li><li><b>Chrome</b>: click the install icon at the right end of the address bar, or the menu, <span class="path">Cast, save and share</span>, <b>Install page as app</b>.</li><li>Pin it to the taskbar or Start menu if you like.</li></ol></div>
+  </section>
+
+  <section id="present"><span class="k">Step 8</span><h2>Present with your phone as the remote</h2>
+    <ol class="steps">
+      <li><b>Upload</b> your presentations from the library, on a computer or a phone. HTML and PDF files, up to 50 MB each. They appear on all your devices.</li>
+      <li><b>On the big screen</b> (a laptop connected to a TV or projector): open MPH Presenter and choose <b>Use as screen</b>. Click <b>Full screen</b> once on that device.</li>
+      <li><b>On your phone</b>: open the same presentation and tap the <b>remote icon</b> at the bottom right. The top of the remote says <b>Showing on</b> and the name of the screen.</li>
+      <li>Use the <b>big left and right arrows</b>. Your <b>script</b> sits in the middle, <b>Grid</b> shows every slide so you can jump anywhere, and <b>Full screen</b> asks the screen to go full screen.</li>
+      <li>Both devices only need internet and the same account. They do not need to be on the same Wi Fi.</li>
+    </ol>
+    <h3>Script</h3>
+    <p>Presentations made with the Claude prompt already carry a script for every slide. You can also tap the <b>script icon</b>, then <b>Edit</b>, to write or change the script for any slide. Your version is saved to your account and shows on all devices.</p>
+    <h3>Keys on a computer</h3>
+    <p>Left and right arrows move, <code>F</code> full screen, <code>G</code> grid, <code>S</code> script, <code>R</code> remote, <code>Esc</code> closes.</p>
+    <p class="note"><b>Privacy.</b> Your documents are private to your account. Only open documents in the app that you or people you trust made, because a document runs inside the app with your sign in.</p>
+  </section>
+
+  <section id="claude"><span class="k">Step 9</span><h2>Make presentations with Claude</h2>
+    <p>The zip contains <span class="path">Claude prompt for presentations.md</span>. It teaches Claude the MPH presentation standard, so every deck it makes has slides, a full script for each slide, and the Script and Remote buttons built in.</p>
+    <ol class="steps">
+      <li>Open <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> (the free plan works).</li>
+      <li>Attach <span class="path">Claude prompt for presentations.md</span> and write what the presentation is about, who it is for, and how many slides you want. Add your notes, numbers or documents.</li>
+      <li>Ask for the result as one HTML file. Download it and upload it to MPH Presenter.</li>
+      <li>Tip: in claude.ai, put the prompt file into a Project so it is always there.</li>
+    </ol>
+  </section>
+
+  <section id="help"><span class="k">Step 10</span><h2>Get help</h2>
+    <p>Stuck on any step? Claude can walk you through it. Attach this guide (the file <span class="path">Start here.html</span>) and the file <span class="path">Supabase setup.sql</span> to a new chat at <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> and paste this message:</p>
+    <div class="copy" id="helpbox"><button data-copy="helpbox">Copy</button><span>I am setting up MPH Presenter, a small web app that uses my own free Supabase project and is hosted on Netlify. I attached its setup guide and its setup SQL. Please help me step by step, one step at a time, and wait for me after each step. I am not a programmer, so tell me exactly where to click. I am stuck at this step: [describe the step]. This is what I see: [describe it, or attach a screenshot]. Please do not use dashes in your answer.</span></div>
+    <details class="qa"><summary>The app says the setup has not been run</summary><p>Do step 2 again in the same Supabase project whose address you pasted, and make sure it ends with Success.</p></details>
+    <details class="qa"><summary>The key was not accepted</summary><p>Copy the anon public key or the publishable key again from Project Settings, API Keys. Make sure no space or line break came along.</p></details>
+    <details class="qa"><summary>I created an account but cannot sign in</summary><p>Confirmation email is still on. Either click the link in the email, or turn off Confirm email as in step 3, then sign in.</p></details>
+    <details class="qa"><summary>The phone does not find the screen</summary><p>Both devices must be signed in to the same account and have the app open. On the screen choose Use as screen or open a presentation, then on the phone tap the name at the top of the remote to pick the screen. If it still does not appear, close and reopen the app on both devices.</p></details>
+    <details class="qa"><summary>Full screen does not start from the phone</summary><p>Browsers only allow full screen after a click on that device. The screen then shows a big Tap to go full screen button. Click it once, or click Full screen on the screen before you start.</p></details>
+    <details class="qa"><summary>A document does not move to the next slide</summary><p>Presentations made with the Claude prompt always work. Other HTML files move section by section, or one screen at a time if they have no sections. Reveal.js decks also work.</p></details>
+    <details class="qa"><summary>The upload fails</summary><p>Only HTML and PDF files up to 50 MB work on the free plan. Check that step 2 ran without errors.</p></details>
+  </section>
+</main>
+</div>
+<script>
+document.querySelectorAll('[data-tabs]').forEach(function (g) { g.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; g.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); var s = g.parentElement; s.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-p') === b.getAttribute('data-t')); }); }); });
+document.addEventListener('click', function (e) { var b = e.target.closest('[data-copy]'); if (!b) return; var t = document.getElementById(b.getAttribute('data-copy')).querySelector('span').textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1800); }, function () { var r = document.createRange(); r.selectNodeContents(b.nextElementSibling); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected, press copy'; }); });
+</script>
+<script>document.querySelector("#sqlbox span").textContent = "-- MPH Presenter: Supabase setup\n-- Paste all of this into Supabase, SQL Editor, New query, then press Run. Running it again is safe.\n-- It creates: the table of your documents, a private storage folder for the files, and the private channel the remote uses.\n-- Every rule below lets a signed in person see and change only their own things.\n\n-- 1. Your documents\ncreate table if not exists public.pr_docs (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,\n  title text not null default 'Untitled',\n  kind text not null default 'html' check (kind in ('html', 'deck', 'pdf')),\n  path text not null,\n  size bigint not null default 0,\n  slides int not null default 0,\n  notes jsonb not null default '{}'::jsonb,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  opened_at timestamptz\n);\ncreate index if not exists pr_docs_user on public.pr_docs (user_id, opened_at desc);\nalter table public.pr_docs enable row level security;\n\ndrop policy if exists \"pr_docs read own\" on public.pr_docs;\ndrop policy if exists \"pr_docs add own\" on public.pr_docs;\ndrop policy if exists \"pr_docs change own\" on public.pr_docs;\ndrop policy if exists \"pr_docs delete own\" on public.pr_docs;\ncreate policy \"pr_docs read own\" on public.pr_docs for select to authenticated using (user_id = (select auth.uid()));\ncreate policy \"pr_docs add own\" on public.pr_docs for insert to authenticated with check (user_id = (select auth.uid()));\ncreate policy \"pr_docs change own\" on public.pr_docs for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));\ncreate policy \"pr_docs delete own\" on public.pr_docs for delete to authenticated using (user_id = (select auth.uid()));\n\n-- 2. The files: a private bucket, each person has a folder named after their account id\ninsert into storage.buckets (id, name, public, file_size_limit)\nvalues ('presenter', 'presenter', false, 52428800)\non conflict (id) do update set public = false, file_size_limit = 52428800;\n\ndrop policy if exists \"presenter files read own\" on storage.objects;\ndrop policy if exists \"presenter files add own\" on storage.objects;\ndrop policy if exists \"presenter files change own\" on storage.objects;\ndrop policy if exists \"presenter files delete own\" on storage.objects;\ncreate policy \"presenter files read own\" on storage.objects for select to authenticated using (bucket_id = 'presenter' and (storage.foldername(name))[1] = (select auth.uid())::text);\ncreate policy \"presenter files add own\" on storage.objects for insert to authenticated with check (bucket_id = 'presenter' and (storage.foldername(name))[1] = (select auth.uid())::text);\ncreate policy \"presenter files change own\" on storage.objects for update to authenticated using (bucket_id = 'presenter' and (storage.foldername(name))[1] = (select auth.uid())::text);\ncreate policy \"presenter files delete own\" on storage.objects for delete to authenticated using (bucket_id = 'presenter' and (storage.foldername(name))[1] = (select auth.uid())::text);\n\n-- 3. The remote: a private Realtime channel per person, named mphp-<account id>\ndrop policy if exists \"presenter remote listen\" on realtime.messages;\ndrop policy if exists \"presenter remote send\" on realtime.messages;\ncreate policy \"presenter remote listen\" on realtime.messages for select to authenticated using ((select realtime.topic()) = 'mphp-' || (select auth.uid())::text);\ncreate policy \"presenter remote send\" on realtime.messages for insert to authenticated with check ((select realtime.topic()) = 'mphp-' || (select auth.uid())::text);\n\n-- Done. You should see \"Success. No rows returned\".\n";</script>
+</body>
+</html>

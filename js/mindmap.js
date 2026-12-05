@@ -1,10 +1,10 @@
-// MPH mind map (1.0.1). The map is a picture of Projects: the centre circle opens into the topics, each topic opens
+// MPH mind map (1.0.2). The map is a picture of Projects: the centre circle opens into the topics, each topic opens
 // into its items, and so on, like a work breakdown structure. Editing the map edits Projects and editing Projects redraws the map,
 // because both read and write the same tree (store.state.areas). Selecting a branch opens its panel,
 // where you rename it, change its status, add items under it, or go deeper.
-import { esc, icon, mkNode, locate, pathTo, leaves, areaProgress, progress } from './core.js?v=1.0.1';
-import { store, mutate } from './store.js?v=1.0.1';
-import { unlockData } from './content.js?v=1.0.1';
+import { esc, icon, mkNode, locate, pathTo, leaves, areaProgress, progress } from './core.js?v=1.0.2';
+import { store, mutate } from './store.js?v=1.0.2';
+import { unlockData } from './content.js?v=1.0.2';
 
 const S = () => store.state;
 const redraw = () => window.dispatchEvent(new Event('mph:redraw'));
@@ -19,7 +19,7 @@ const colorOf = a => CMAP.get(a.id) || a.c || PAL[0];
 const cut = (t, n) => { t = String(t || '').trim(); return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t; };
 const GOAL0 = 'Set the one goal that every project serves';
 
-// LAYOUT (1.0.1): a work breakdown tree that grows out of the centre circle, one level per click.
+// LAYOUT (1.0.2): a work breakdown tree that grows out of the centre circle, one level per click.
 // Closed, the map is only the circle. Open it and the branches spread left and right; open a branch and its
 // items appear further out, and so on to any depth. MM.open holds what is open (screen state, not data).
 const RR = 62, GAP = 64, STEP = 236, ROW = 50;

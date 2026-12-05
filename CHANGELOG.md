@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2, 5 December 2026
+
+* MPH Presenter, a separate app, now lives at /mph/presenter/. MPH's offline copy leaves that folder alone, so the two apps never mix.
+* Old offline copies from earlier versions are cleaned up properly.
+
 ## 1.0.1, 18 November 2026
 
 * The MPH wordmark is back at the top of the sidebar, large, with its green square. The Mansen logo is gone.

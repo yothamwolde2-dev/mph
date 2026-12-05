@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to MPH Presenter</title>
+<style>
+:root{--ink:#0B0D10;--paper:#F2F4F6;--green:#39B44A;--deep:#1B6E27;--mute:#6B7280}
+body{font-family:Montserrat,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.slide{background:var(--paper);color:var(--ink);padding:120px 140px}
+.slide.dark{background:#050607;color:#fff}
+.k{font-size:22px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
+.dark .k{color:rgba(255,255,255,.5)}
+h1{font-size:150px;line-height:.95;font-weight:800;letter-spacing:-.04em;margin:40px 0 0}
+h2{font-size:92px;line-height:1;font-weight:800;letter-spacing:-.035em;margin:28px 0 0;max-width:1300px}
+p.lead{font-size:34px;line-height:1.45;max-width:1100px;margin:44px 0 0;color:var(--mute)}
+.dark p.lead{color:rgba(255,255,255,.66)}
+.mark{display:inline-block;width:26px;height:26px;background:var(--green);margin-left:14px;vertical-align:baseline}
+.glow{position:absolute;width:1300px;height:1300px;border-radius:50%;right:-420px;bottom:-640px;background:radial-gradient(circle,rgba(57,180,74,.55),rgba(27,110,39,.18) 40%,rgba(0,0,0,0) 68%)}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:90px}
+.card{border-radius:36px;padding:52px 48px;background:#fff;box-shadow:0 40px 80px -50px rgba(20,30,40,.35)}
+.dark .card{background:rgba(255,255,255,.06);box-shadow:none}
+.card b{display:block;font-size:76px;font-weight:800;letter-spacing:-.03em;color:var(--green)}
+.card h3{font-size:36px;font-weight:700;margin:26px 0 12px;letter-spacing:-.01em}
+.card p{font-size:25px;line-height:1.5;color:var(--mute);margin:0}
+.dark .card p{color:rgba(255,255,255,.6)}
+.duo{display:grid;grid-template-columns:1.1fr .9fr;gap:90px;align-items:center;height:100%}
+.phone{justify-self:center;width:380px;height:760px;border-radius:64px;background:#0B0D10;padding:26px;box-shadow:0 60px 100px -50px rgba(0,0,0,.7);display:grid;grid-template-columns:70px 1fr 70px;gap:14px}
+.phone i{border-radius:22px;background:rgba(255,255,255,.1);display:grid;place-items:center;color:#fff;font-style:normal;font-size:40px}
+.phone div{display:flex;flex-direction:column;gap:14px;padding-top:40px}
+.phone div span{height:14px;border-radius:7px;background:rgba(255,255,255,.22)}
+.phone div span:first-child{height:22px;width:70%;background:#fff}
+.phone div span:nth-child(3){width:85%}.phone div span:nth-child(5){width:60%}
+.list{margin:70px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:30px}
+.list li{font-size:36px;font-weight:600;display:flex;gap:28px;align-items:baseline}
+.list li em{font-style:normal;font-size:26px;font-weight:800;color:var(--green);min-width:56px}
+</style>
+</head>
+<body class="mph-deck" data-mode="slides">
+
+<section class="slide dark" data-title="Welcome">
+  <div class="glow"></div>
+  <span class="k">MPH Presenter</span>
+  <h1>Present from<br>anywhere<span class="mark"></span></h1>
+  <p class="lead">Your HTML presentations and documents on every screen, with your phone as the remote.</p>
+  <aside class="notes">Welcome. This is MPH Presenter, a home for every presentation and interactive document we make.
+It opens on a phone, a laptop or a big screen, and the phone can drive the big screen while I read my script.
+Press the right arrow, or swipe, to continue.</aside>
+</section>
+
+<section class="slide" data-title="Three steps">
+  <span class="k">How it works</span>
+  <h2>Upload once. Open on any device.</h2>
+  <div class="row">
+    <div class="card step"><b>01</b><h3>Upload</h3><p>Add an HTML presentation, an interactive document or a PDF from your computer or phone.</p></div>
+    <div class="card step"><b>02</b><h3>Open</h3><p>It appears in your library on every device you sign in on, and stays ready offline.</p></div>
+    <div class="card step"><b>03</b><h3>Present</h3><p>Show it on the big screen and control it from your phone.</p></div>
+  </div>
+  <aside class="notes">Three steps. Upload once, from a computer or a phone. It then appears on every device signed in to the same account. Then present: open it on the big screen and drive it from the phone. Each card here appears one by one, which is how steps work inside a slide.</aside>
+</section>
+
+<section class="slide dark" data-title="Remote mode">
+  <div class="duo">
+    <div>
+      <span class="k">Remote mode</span>
+      <h2>Your phone is the remote.</h2>
+      <p class="lead">Two big arrows, your script in the middle, full screen and the grid of every slide one tap away.</p>
+    </div>
+    <div class="phone"><i>‹</i><div><span></span><span></span><span></span><span></span><span></span></div><i>›</i></div>
+  </div>
+  <aside class="notes">Remote mode. On the big screen, open the presentation, or choose Use as screen. On the phone, open the same presentation and tap the remote icon at the bottom right. The phone finds the screen by itself. The left and right arrows move the slides, the script sits in the middle, and Grid shows every slide so I can jump anywhere.</aside>
+</section>
+
+<section class="slide" data-title="Your script">
+  <span class="k">Script</span>
+  <h2>Every slide carries what you will say.</h2>
+  <ul class="list">
+    <li class="step"><em>01</em>Written into the presentation by Claude</li>
+    <li class="step"><em>02</em>Or typed and edited in the app, slide by slide</li>
+    <li class="step"><em>03</em>Read on your phone while the screen shows the slide</li>
+  </ul>
+  <aside class="notes">The script. Each slide can carry its own notes. When Claude makes a presentation with the MPH prompt, it writes the full script into every slide. I can also type or change the script in the app, and that version wins. In remote mode it sits right in the middle of the phone.</aside>
+</section>
+
+<section class="slide dark" data-title="Ready">
+  <div class="glow"></div>
+  <span class="k">Ready</span>
+  <h1>Upload your<br>first deck<span class="mark"></span></h1>
+  <p class="lead">Close this tour and tap Upload in your library.</p>
+  <aside class="notes">That is the tour. Close it and upload the first presentation. For new presentations, give Claude the MPH presentation prompt from the zip, so every deck comes with slides, script and remote ready.</aside>
+</section>
+
+<!--MPH-DECK-KIT-->
+</body>
+</html>

@@ -1,10 +1,10 @@
 // MPH Plan: month focus, the week's Big 3, a to do list for the week, every day's plan, and a weekly review.
 // Built on a simple cascade: a few outcomes for the month, three goals that move them this week,
 // and each day's short list with up to three top priorities. Unfinished tasks stay on the day they were planned. Each day has its own summary.
-import { esc, icon, uid, today, addDays, parseD, dkey, fmtShort, isoWeek, weekKey, weekStart, weekRange, relDay, walk, locate, pathTo } from './core.js?v=1.0.1';
-import { store, mutate } from './store.js?v=1.0.1';
-import { occurrences, nextTime, fromLocal, REPEATS } from './remind.js?v=1.0.1';
-import { N, TZ, pushOn } from './notify.js?v=1.0.1';
+import { esc, icon, uid, today, addDays, parseD, dkey, fmtShort, isoWeek, weekKey, weekStart, weekRange, relDay, walk, locate, pathTo } from './core.js?v=1.0.2';
+import { store, mutate } from './store.js?v=1.0.2';
+import { occurrences, nextTime, fromLocal, REPEATS } from './remind.js?v=1.0.2';
+import { N, TZ, pushOn } from './notify.js?v=1.0.2';
 
 const S = () => store.state;
 const redraw = () => window.dispatchEvent(new Event('mph:redraw'));
@@ -39,7 +39,7 @@ export function dayItems(d) {
   return { tasks, rems, dues };
 }
 const weekList = w => S().tasks.filter(t => !t.d && (t.wk === w.wk || (!t.wk && PL.off === 0 && w.wk === weekKey())));
-// Unfinished tasks stay on the day they were planned (1.0.1): nothing is pulled forward into today.
+// Unfinished tasks stay on the day they were planned (1.0.2): nothing is pulled forward into today.
 const lateTasks = () => [];
 export const openToday = () => { const t = today(); const it = dayItems(t); return it.tasks.filter(x => !x.done).length + it.rems.filter(x => !x.done).length + it.dues.filter(x => !x.done).length + lateTasks().length; };
 
