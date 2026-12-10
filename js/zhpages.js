@@ -1,6 +1,6 @@
 // MPH Chinese: pages, rounds and exercises. See zh.js for the data, the spaced repetition and the writers.
 import { Z, X, data, prog, save, esc, icon, shuffle, DAY, dkey, rateItem, markObjective, logExercise, doneToday, dueList, dueAll, hardList, todaysNew, newDone, newOpen, checkCore, coreStreak,
-  status, isDue, cardKey, TRACKS, speak, voiceNote, playBtns, hz, sentence, tokPop, wslot, wrGet, wrDrop, animate, lockTag, FLOORS, state, levelsFor, pickLevel, redraw, wordsWith, dayToKey } from './zh.js?v=1.1.0';
+  status, isDue, cardKey, TRACKS, speak, voiceNote, playBtns, hz, sentence, tokPop, wslot, wrGet, wrDrop, animate, lockTag, FLOORS, state, levelsFor, pickLevel, redraw, wordsWith, dayToKey, saveBtn, zhVoices, zhVoice, setZhVoice } from './zh.js?v=1.1.1';
 
 const D = () => data();
 const W = id => X().byId[id];
@@ -234,7 +234,7 @@ export const ZP = {
     const p = prog(); const tr = w.lv === 4 ? ['v', 'w'] : w.lv === 3 ? ['r', 'l'] : w.lv === 2 ? ['l', 'r', 'w'] : ['w'];
     return `<div class="zh-crumb"><a href="javascript:history.back()">Back</a></div>${voiceNote()}
       <section class="panel zh-block zh-wordp"><span class="eyebrow">HSK ${w.lv}</span>${hz(w.h, w.p, 'xl')}<p class="zh-lead">${esc(w.m)}</p>${playBtns(w.h, true)}
-        <div class="zh-exbox">${sentence(w.ex.s, w.lv, 'wp-' + w.id)}${tokPop(w.ex.s, 'wp-' + w.id, w.lv)}<small>${esc(w.ex.p)}</small><p>${esc(w.ex.e)}</p>${playBtns(w.ex.h)}</div>
+        <div class="zh-exbox">${sentence(w.ex.s, w.lv, 'wp-' + w.id)}${tokPop(w.ex.s, 'wp-' + w.id, w.lv)}<small>${esc(w.ex.p)}</small><p>${esc(w.ex.e)}</p><span class="zh-acts">${playBtns(w.ex.h)}${saveBtn(w.ex.h, w.ex.p, w.ex.e, 'HSK ' + w.lv + ', ' + w.h)}</span></div>
         <div class="zh-tags">${tr.map(t => { const k = t === 'w' ? null : card(p, t, w.id); return t === 'w' ? '' : `<span class="zh-st-tag st-${status(k)}">${TRACKS[t]}: ${STC[status(k)]}</span>`; }).join('')}</div></section>
       <section class="panel zh-block"><h3>Characters</h3><div class="zh-breaks">${[...w.h].filter(c => C(c)).map(c => charBreak(c)).join('')}</div></section>`;
   },
@@ -245,6 +245,19 @@ export const ZP = {
       ${hs.length ? `<div class="zh-pn">${btn('zhHard', 'Practise all ' + hs.length, '', 'btn primary')}</div>` : '<p class="muted">Nothing here. Red ratings land here automatically.</p>'}
       ${Object.keys(by).filter(t => by[t].length).map(t => `<section class="panel zh-block"><div class="zh-bh"><h3>${TRACKS[t]}</h3>${btn('zhHard', 'Practise ' + by[t].length, `data-t="${t}"`, 'btn sm')}</div>
         <div class="zh-words">${by[t].map(h => t === 'w' ? `<a class="zh-chip-w" href="#/lang/zh/char/${encodeURIComponent(h.id.slice(2))}"><b>${esc(h.id.slice(2))}</b><small>${h.c.err} misses</small></a>` : wordChip(h.id, t)).join('')}</div></section>`).join('')}`;
+  },
+
+  voice() {
+    const all = zhVoices(); const cur = zhVoice();
+    return `${title('Voice', 'Each device has its own Chinese voices. Pick the one that sounds best here; the choice stays on this device.')}
+      ${all.length ? `<div class="zh-list">${all.map(v => `<div class="zh-li ${cur && v.voiceURI === cur.voiceURI ? 'on' : ''}"><b>${esc(v.name)}</b><span>${esc(v.lang)}${v.localService ? '' : ', online'}</span>${btn('zhVoiceTry', 'Listen', `data-u="${esc(v.voiceURI)}"`, 'btn sm')}${cur && v.voiceURI === cur.voiceURI ? '<span class="zh-pill">In use</span>' : btn('zhVoiceUse', 'Use', `data-u="${esc(v.voiceURI)}"`, 'btn sm primary')}</div>`).join('')}</div>` : '<p class="muted">No Chinese voice on this device yet.</p>'}
+      <section class="panel zh-block"><h3>Better voices on the Mac</h3><p class="zh-story">System Settings, Accessibility, Spoken Content, System voice, Manage Voices. Under Chinese (China), download Tingting (Premium) or Yu-shu (Premium), then come back here and choose it. Safari shows these voices; Chrome sometimes shows only the basic ones.</p></section>`;
+  },
+
+  saved() {
+    const p = prog(); const list = p.saved.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+    return `${title('Saved sentences', 'Sentences you bookmarked in examples, stories and dialogues. Tap the bookmark on any line to add it here.')}
+      ${list.length ? `<div class="zh-list">${list.map(x => `<div class="zh-saved"><div><p class="zh-blank">${esc(x.h)}</p><small>${esc(x.p)}</small><p>${esc(x.e)}</p>${x.f ? `<span class="muted">${esc(x.f)}</span>` : ''}</div><span class="zh-acts">${playBtns(x.h)}${saveBtn(x.h, x.p, x.e, x.f)}</span></div>`).join('')}</div>` : '<p class="muted">Nothing saved yet.</p>'}`;
   },
 
   progress() { return progressPage(); }
@@ -273,10 +286,11 @@ function trackPage(section, t) {
       ['zhDict', 'Dictation', '10 words. Hear it, then type the pinyin with tones.', `data-lv="${lv}" data-mode="type"`],
       ['zhDict', 'Dictation with characters', '10 words. Hear it, then choose the characters.', `data-lv="${lv}" data-mode="chars"`],
       ['zhTone', 'Tone training', '10 words. Hear them and pick the tone of each syllable.', `data-lv="${lv}"`]];
+  const voiceLink = t === 'l' ? `<a class="zh-ex link" href="#/lang/zh/voice"><b>Voice</b><small>${esc((zhVoice() || {}).name || 'No Chinese voice yet')}. Choose a better voice for this device.</small>${icon('chev', 18)}</a>` : '';
   return `${voiceNote()}${title(section === 'reading' ? 'Reading' : 'Listening', section === 'reading' ? 'HSK 3 is the main focus. HSK 2 reading is already strong, so it is optional practice.' : 'HSK 2 is the main focus. HSK 3 listening is open for extra practice.')}${levelChips(section, lv)}
     ${st === 'optional' ? '<p class="zh-msg">Optional practice level.</p>' : ''}
     <div class="zh-exs">${ex.map(([a, n, s, at]) => `<div class="zh-ex big"><b>${n}</b><small>${s}</small>${btn(a, 'Start', at, 'btn sm primary')}</div>`).join('')}
-      <div class="zh-ex big"><b>${TRACKS[t]} flashcards</b><small>${due ? due + ' due today across all levels' : 'Nothing due today'}</small>${due ? btn('zhDue', 'Start', `data-t="${t}"`, 'btn sm') : ''}</div></div>
+      <div class="zh-ex big"><b>${TRACKS[t]} flashcards</b><small>${due ? due + ' due today across all levels' : 'Nothing due today'}</small>${due ? btn('zhDue', 'Start', `data-t="${t}"`, 'btn sm') : ''}</div>${voiceLink}</div>
     <section class="panel zh-block"><div class="zh-bh"><h3>${t === 'r' ? 'Stories and dialogues' : 'Dialogue listening'}</h3><span class="zh-pill soft">${seen} of ${pool.length} ${lvName(lv)} words started</span></div>
       <p class="muted">${t === 'r' ? 'Tap any word for its pinyin and meaning. Listen to the whole text or line by line, then answer the questions.' : 'Played line by line with the text hidden. Answer the questions, then the text is revealed.'}</p>
       <div class="zh-list">${texts.map(x => `<button class="zh-li" data-act="zhText" data-id="${x.id}" data-mode="${t === 'r' ? 'read' : 'listen'}"><b class="zh-big2">${esc(x.t)}</b><span>${esc(x.te)}</span><small>${x.kind === 'dialog' ? 'Dialogue' : 'Story'}  ·  ${x.lines.length} lines${doneTxt.has(x.id) ? '  ·  done' : ''}</small></button>`).join('')}</div></section>`;
@@ -335,7 +349,7 @@ const RUN = {
       const front = t === 'l' ? `<div class="zh-listen">${btn('zhSay', icon('sound', 34), `data-t="${esc(w.h)}" aria-label="Play"`, 'zh-bigplay')}${btn('zhSay', 'Slow', `data-t="${esc(w.h)}" data-slow="1"`, 'btn sm')}<p class="muted">Which word is it, and what does it mean?</p></div>`
         : `<div class="zh-front">${hz(w.h, '', 'xxl')}<p class="muted">Say it and its meaning, then reveal.</p></div>`;
       const back = `<div class="zh-back">${hz(w.h, w.p, 'xxl')}<p class="zh-lead">${esc(w.m)}</p>${playBtns(w.h, true)}
-        <div class="zh-exbox">${sentence(w.ex.s, w.lv, 'rc-' + w.id)}${tokPop(w.ex.s, 'rc-' + w.id, w.lv)}<small>${esc(w.ex.p)}</small><p>${esc(w.ex.e)}</p>${playBtns(w.ex.h)}</div>
+        <div class="zh-exbox">${sentence(w.ex.s, w.lv, 'rc-' + w.id)}${tokPop(w.ex.s, 'rc-' + w.id, w.lv)}<small>${esc(w.ex.p)}</small><p>${esc(w.ex.e)}</p><span class="zh-acts">${playBtns(w.ex.h)}${saveBtn(w.ex.h, w.ex.p, w.ex.e, 'HSK ' + w.lv + ', ' + w.h)}</span></div>
         ${t === 'v' ? `<div class="zh-breaks">${[...w.h].filter(x => C(x)).map(x => charBreak(x)).join('')}</div>` : ''}</div>`;
       face = `<div class="zh-face">${r.show ? back : front}${r.show ? rateBar() : `<div class="zh-pn">${btn('zhShow', 'Reveal', '', 'btn primary')}<span class="muted">Space</span></div>`}</div>`;
     }
@@ -346,7 +360,7 @@ const RUN = {
     const r = Z.run; if (r.i >= r.items.length) return `${runHead('Five new HSK 4 words', r.items.length - 1, r.items.length)}<div class="zh-face"><h3 class="display">All five learned</h3><p class="muted">They join your vocabulary flashcards from tomorrow. Recall them every day they come up.</p><div class="zh-pn">${btn('zhNewDone', 'Done', '', 'btn primary')}</div></div>`;
     const w = W(r.items[r.i]);
     return `${runHead('Five new HSK 4 words', r.i, r.items.length)}${voiceNote()}<div class="zh-face left">${hz(w.h, w.p, 'xxl')}<p class="zh-lead">${esc(w.m)}</p>${playBtns(w.h, true)}
-      <div class="zh-exbox">${sentence(w.ex.s, 4, 'nw-' + w.id)}${tokPop(w.ex.s, 'nw-' + w.id, 4)}<small>${esc(w.ex.p)}</small><p>${esc(w.ex.e)}</p>${playBtns(w.ex.h)}</div>
+      <div class="zh-exbox">${sentence(w.ex.s, 4, 'nw-' + w.id)}${tokPop(w.ex.s, 'nw-' + w.id, 4)}<small>${esc(w.ex.p)}</small><p>${esc(w.ex.e)}</p><span class="zh-acts">${playBtns(w.ex.h)}${saveBtn(w.ex.h, w.ex.p, w.ex.e, 'HSK ' + w.lv + ', ' + w.h)}</span></div>
       <h3>Each character</h3><div class="zh-breaks">${[...w.h].filter(x => C(x)).map(x => `<div class="zh-break">${wslot('nwa-' + x, x, 'anim', 120)}<div><b class="zh-big">${esc(x)}</b> <span class="zh-py2">${esc(C(x).p)}</span><small>${esc((C(x).d || '').split(';')[0])}</small><span class="zh-comp">${(C(x).parts || []).map(q => `<i class="${q === C(x).r ? 'rad' : ''}">${esc(q)}</i>`).join('<em>+</em>')}</span><small>Radical ${esc(C(x).r)}  ·  ${C(x).n || '?'} strokes</small></div></div>`).join('')}</div>
       <div class="zh-pn"><span></span>${btn('zhNext', r.i === r.items.length - 1 ? 'Finish' : 'Next word', '', 'btn primary')}</div></div>`;
   },
@@ -378,9 +392,9 @@ const RUN = {
     const r = Z.run; if (r.i >= r.items.length) return summary();
     const q = r.items[r.i]; const w = W(q.id); const done = q.ok !== undefined;
     return `${runHead(r.title, r.i, r.items.length, r.sub)}${voiceNote()}<div class="zh-face"><div class="zh-listen">${btn('zhSay', icon('sound', 34), `data-t="${esc(w.h)}"`, 'zh-bigplay')}${btn('zhSay', 'Slow', `data-t="${esc(w.h)}" data-slow="1"`, 'btn sm')}</div>
-      <input class="field zh-input" data-k="zh-dict" data-enter="zhDictCheck" placeholder="Pinyin with tones, like ni3hao3 or nǐhǎo" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(q.typed)}" ${done ? 'disabled' : ''}>
-      ${done ? `<div class="zh-back small">${hz(w.h, w.p, 'lg')}<span>${esc(w.m)}</span><p>${q.ok ? '<b class="ok-t">Right</b>' : q.near ? '<b class="bad-t">Right sounds, wrong tones</b>' : '<b class="bad-t">Not quite</b>'}</p></div><div class="zh-pn"><span></span>${btn('zhNext', 'Next', '', 'btn primary')}</div>`
-        : `<div class="zh-pn"><span class="muted">Numbers work: 3 for the third tone, 5 or nothing for neutral</span>${btn('zhDictCheck', 'Check', '', 'btn primary')}</div>`}</div>`;
+      <input class="field zh-input" data-k="zh-dict" data-enter="zhDictCheck" placeholder="Pinyin, like nihao, ni3hao3 or nǐhǎo" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(q.typed)}" ${done ? 'disabled' : ''}>
+      ${done ? `<div class="zh-back small">${hz(w.h, w.p, 'lg')}<span>${esc(w.m)}</span><p>${q.ok ? `<b class="ok-t">Right</b>${q.tone === 'right' ? ', tones too' : q.tone === 'off' ? `. Tones as written: ${esc(w.p)}` : ''}` : '<b class="bad-t">Not quite</b>'}</p></div><div class="zh-pn"><span></span>${btn('zhNext', 'Next', '', 'btn primary')}</div>`
+        : `<div class="zh-pn"><span class="muted">Tones are optional</span>${btn('zhDictCheck', 'Check', '', 'btn primary')}</div>`}</div>`;
   },
 
   tone() {
@@ -394,7 +408,7 @@ const RUN = {
 
   text() {
     const r = Z.run; const x = X().texts[r.id]; const listen = r.mode === 'listen';
-    const lines = x.lines.map((l, i) => `<div class="zh-line ${listen && r.phase === 'play' && i === r.li ? 'now' : ''}">${l.s ? `<b class="zh-spk">${esc(l.s)}</b>` : ''}<div>${sentence(l.seg, x.lv, 'tx-' + i)}${tokPop(l.seg, 'tx-' + i, x.lv)}${r.en[i] ? `<small>${esc(l.p)}</small><p>${esc(l.e)}</p>` : ''}</div><span class="zh-lb">${btn('zhSay', icon('sound', 15), `data-t="${esc(l.h)}" aria-label="Play line"`, 'zh-pb')}${btn('zhEn', 'EN', `data-i="${i}" aria-label="Show translation"`, 'zh-pb t')}</span></div>`).join('');
+    const lines = x.lines.map((l, i) => `<div class="zh-line ${listen && r.phase === 'play' && i === r.li ? 'now' : ''}">${l.s ? `<b class="zh-spk">${esc(l.s)}</b>` : ''}<div>${sentence(l.seg, x.lv, 'tx-' + i)}${tokPop(l.seg, 'tx-' + i, x.lv)}${r.en[i] ? `<small>${esc(l.p)}</small><p>${esc(l.e)}</p>` : ''}</div><span class="zh-lb">${btn('zhSay', icon('sound', 15), `data-t="${esc(l.h)}" aria-label="Play line"`, 'zh-pb')}${btn('zhEn', 'EN', `data-i="${i}" aria-label="Show translation"`, 'zh-pb t')}${saveBtn(l.h, l.p, l.e, 'HSK ' + x.lv + ', ' + (x.te || x.t))}</span></div>`).join('');
     let body = '';
     if (listen && r.phase === 'play') body = `<div class="zh-face"><p class="muted">Line ${r.li + 1} of ${x.lines.length}. The text stays hidden.</p><div class="zh-listen">${btn('zhLine', icon('sound', 34), 'data-d="0"', 'zh-bigplay')}${btn('zhLine', 'Slow', 'data-d="0" data-slow="1"', 'btn sm')}</div>
       <div class="zh-pn">${btn('zhLine', 'Back', 'data-d="-1"', 'btn')}${btn('zhLine', r.li === x.lines.length - 1 ? 'To the questions' : 'Next line', 'data-d="1"', 'btn primary')}</div></div>`;
@@ -539,11 +553,22 @@ export const ZA = {
   zhUnpick(el) { const q = cur(); q.picked.splice(+el.dataset.k, 1); redraw(); },
   zhOrderClear() { cur().picked = []; redraw(); },
   zhOrderCheck() { const q = cur(); const built = q.picked.map(k => q.mix[k].t).join(''); q.checked = built === q.toks.join(''); objective(q.checked); speak(W(q.id).ex.h); redraw(); },
+  zhVoiceTry(el) { const v = zhVoices().find(x => x.voiceURI === el.dataset.u); try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('你好，我们今天学习汉语。'); u.lang = 'zh-CN'; if (v) u.voice = v; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {} },
+  zhVoiceUse(el) { setZhVoice(el.dataset.u); redraw(); },
+  zhSave(el) {
+    const p = prog(); if (!p) return; const d = el.dataset; const id = 's:' + d.h; const now = Date.now();
+    const i = p.saved.findIndex(x => x.id === id);
+    if (i >= 0) { p.saved.splice(i, 1); p.gone = p.gone || {}; p.gone[id] = now; }
+    else { p.saved.push({ id, h: d.h, p: d.p, e: d.e, f: d.f, at: now }); if (p.gone) delete p.gone[id]; }
+    save(now); redraw();
+  },
   zhDictCheck() {
     const q = cur(); if (q.ok !== undefined) return; const inp = document.querySelector('[data-k="zh-dict"]'); q.typed = inp ? inp.value : '';
     const w = W(q.id); const want = toTones(w.p); const got = typedTones(q.typed);
-    const strip = s => s.replace(/5/g, '');
-    q.ok = got.letters === want.letters && strip(got.tones) === strip(want.tones); q.near = !q.ok && got.letters === want.letters;
+    const strip = s => s.replace(/5/g, ''); const same = a => a.replace(/v/g, 'u');
+    // the sounds decide; tones are a bonus and never make a right answer wrong
+    q.ok = !!got.letters && same(got.letters) === same(want.letters);
+    q.tone = !q.ok || !got.tones ? '' : strip(got.tones) === strip(want.tones) ? 'right' : 'off';
     objective(q.ok); redraw();
   },
   zhToneSet(el) { const q = cur(); q.got[+el.dataset.s] = +el.dataset.n; redraw(); },

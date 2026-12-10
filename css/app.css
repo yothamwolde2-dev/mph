@@ -1628,3 +1628,12 @@ button.zh-check{cursor:pointer}
 }
 }
 @layer glass{.zh-bigplay svg{width:34px!important;height:34px!important}.zh-tbtn button{white-space:pre}}
+@layer glass{
+.zh-acts{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.zh-save.on{background:var(--green);color:#fff}
+.zh-saved{display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:22px;background:var(--panel);border:1px solid var(--edge,transparent)}
+[data-theme="light"] .zh-saved{-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--shadow)}
+.zh-saved>div{flex:1;min-width:0}.zh-saved small{display:block;color:var(--ink-2);margin-top:6px;font-size:inherit}.zh-saved p:not(.zh-blank){margin:4px 0 6px;color:var(--ink-3)}
+@media (max-width:860px){.zh-saved{flex-direction:column}}
+}
+@layer glass{.zh-li.on{box-shadow:inset 0 0 0 2px var(--green)}}

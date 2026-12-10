@@ -1,9 +1,9 @@
 // MPH Chinese (since 1.1). HSK 2.0, levels 1 to 4, plus radicals and strokes. A building with one floor per level.
 // Every word keeps a separate review history per track: v vocabulary (HSK 4), r reading, l listening, w writing (characters).
 // Progress lives in mph_doc_state as 'zh2' (merged between devices by mergeProg: each card carries `at`).
-import { esc, icon } from './core.js?v=1.1.0';
-import { peek, catalog, progress, saveProgress, unlockData } from './content.js?v=1.1.0';
-import { ZP, zhRunAfter } from './zhpages.js?v=1.1.0';
+import { esc, icon } from './core.js?v=1.1.1';
+import { peek, catalog, progress, saveProgress, unlockData } from './content.js?v=1.1.1';
+import { ZP, zhRunAfter } from './zhpages.js?v=1.1.1';
 
 export const redraw = () => window.dispatchEvent(new Event('mph:redraw'));
 export const DAY = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
@@ -44,6 +44,7 @@ export function prog() {
   const p = progress(PK, redraw); if (!p) return null;
   ['cards', 'intro', 'log', 'core', 'yt', 'rad', 'quiz', 'wfin'].forEach(k => { if (!p[k] || typeof p[k] !== 'object') p[k] = {}; });
   if (!Array.isArray(p.ex)) p.ex = [];
+  if (!Array.isArray(p.saved)) p.saved = [];
   return p;
 }
 export function save(now) { const p = prog(); if (p) saveProgress(PK, p, now); }
@@ -105,7 +106,9 @@ export function todaysNew() {
   const p = prog(); const d = data(); if (!p || !d || d.__error) return [];
   const t = dkey(); if (p.intro[t] && p.intro[t].ids) return p.intro[t].ids;
   const introduced = new Set(Object.values(p.intro).flatMap(x => x && x.ids ? x.ids : []));
-  return IDX.byLv[4].filter(w => !introduced.has(w.id)).slice(0, 5).map(w => w.id);
+  // a fixed random order (the same on every device), not the alphabetical order of the list
+  const rank = id => { let h = 2166136261; for (const c of id) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
+  return IDX.byLv[4].filter(w => !introduced.has(w.id)).sort((a, b) => rank(a.id) - rank(b.id)).slice(0, 5).map(w => w.id);
 }
 export const newDone = () => { const p = prog(); const x = p && p.intro[dkey()]; return !!(x && x.done); };
 // due reviews come first: new words open once reviews are done, or after 60 reviews today
@@ -130,7 +133,13 @@ export function coreStreak() {
 let VO = [];
 const loadVo = () => { try { VO = speechSynthesis.getVoices() || []; } catch (e) { VO = []; } };
 try { loadVo(); speechSynthesis.addEventListener('voiceschanged', () => { loadVo(); redraw(); }); } catch (e) {}
-export const zhVoice = () => VO.find(v => /zh[-_]CN/i.test(v.lang)) || VO.find(v => /^zh/i.test(v.lang) && !/HK|TW/i.test(v.lang)) || VO.find(v => /^zh/i.test(v.lang));
+// voices are per device: the chosen one is kept on this device only; otherwise the best mainland voice wins
+const VK = 'mph:zhvoice';
+const vScore = v => (/zh[-_]CN/i.test(v.lang) ? 40 : /HK|TW/i.test(v.lang) ? 0 : 20) + (/premium/i.test(v.name) ? 30 : /enhanced|natural|neural|online/i.test(v.name) ? 20 : 0)
+  + (/tingting|ting-ting|yu-?shu|xiaoxiao|xiaoyi|huihui|yaoyao|meijia|google/i.test(v.name) ? 10 : 0) - (/li-?mu|kangkang|yunyang|eddy|reed|rocko|grandpa|grandma|sandy|shelley|flo/i.test(v.name) ? 15 : 0);
+export const zhVoices = () => VO.filter(v => /^zh/i.test(v.lang) || /chinese/i.test(v.name)).sort((a, b) => vScore(b) - vScore(a));
+export const zhVoice = () => { let want = ''; try { want = localStorage.getItem(VK) || ''; } catch (e) {} const all = zhVoices(); return (want && all.find(v => v.voiceURI === want)) || all[0]; };
+export const setZhVoice = uri => { try { localStorage.setItem(VK, uri); } catch (e) {} };
 export const noVoice = () => { try { return !('speechSynthesis' in window) || (VO.length > 0 && !zhVoice()); } catch (e) { return true; } };
 export function speak(text, slow) {
   try {
@@ -141,6 +150,10 @@ export function speak(text, slow) {
 }
 export const voiceNote = () => noVoice() ? `<div class="zh-note">${icon('alert', 16)}<span>This device has no Chinese voice, so audio is silent. iPhone: Settings, Accessibility, Spoken Content, Voices, Chinese. Mac: System Settings, Accessibility, Spoken Content, System voice, Manage Voices, Chinese.</span></div>` : '';
 export const playBtns = (text, big) => `<span class="zh-play ${big ? 'big' : ''}"><button class="zh-pb" data-act="zhSay" data-t="${esc(text)}" aria-label="Play">${icon('sound', big ? 22 : 17)}</button><button class="zh-pb slow" data-act="zhSay" data-t="${esc(text)}" data-slow="1" aria-label="Play slowly">${icon('sound', big ? 18 : 14)}<small>slow</small></button></span>`;
+
+// SAVED SENTENCES: a bookmark on any example or text line (synced; removals kept in gone)
+export const isSaved = h => { const p = prog(); return !!(p && p.saved.some(x => x.id === 's:' + h)); };
+export const saveBtn = (h, py, en, from) => `<button class="zh-pb t zh-save ${isSaved(h) ? 'on' : ''}" data-act="zhSave" data-h="${esc(h)}" data-p="${esc(py || '')}" data-e="${esc(en || '')}" data-f="${esc(from || '')}" aria-label="${isSaved(h) ? 'Remove from saved' : 'Save this sentence'}">${icon('bookmark', 16)}</button>`;
 
 // HANZI WRITER (1.3): the library from jsDelivr (kept on the device after the first load), the strokes from MPH's own locked data
 const HW_URL = 'https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js';
@@ -252,7 +265,7 @@ export function pickLevel(section) {
 export function zhView(parts) {
   const L = lang(); const d = data();
   const page = parts[0] || 'today';
-  const tabs = [['today', 'Today'], ['building', 'Levels'], ['vocab', 'Vocabulary'], ['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['radicals', 'Radicals'], ['hard', 'Hard words'], ['progress', 'Progress']];
+  const tabs = [['today', 'Today'], ['building', 'Levels'], ['vocab', 'Vocabulary'], ['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['radicals', 'Radicals'], ['hard', 'Hard words'], ['saved', 'Saved'], ['progress', 'Progress']];
   const on = ['word', 'char', 'rad', 'lesson', 'text'].includes(page) ? '' : page === 'strokes' || page === 'k214' || page === 'rule' || page === 'stroke' ? 'radicals' : page;
   setTimeout(() => { const t = document.querySelector('.lx-tab.on'), row = t && t.parentElement; if (row && row.scrollWidth > row.clientWidth) row.scrollLeft = t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2; }, 0);
   let body;

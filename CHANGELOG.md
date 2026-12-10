@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1, 10 December 2026
+
+* Chinese: new HSK 4 words now come in a fixed random order instead of alphabetical.
+* Chinese: a bookmark on every example sentence and every story or dialogue line; saved sentences have their own Saved tab and sync between devices.
+* Chinese dictation: the pinyin counts as right without tones; tones typed are checked as a bonus and never turn a right answer wrong. ü can be typed as u or v.
+* Chinese voice: the best Chinese voice on each device is chosen (premium and female voices first), and a Voice page in Listening lets you pick and test one per device.
+
 ## 1.1.0, 10 December 2026
 
 * Chinese is rebuilt as one course on the HSK 2.0 standard (the six old levels), shown as a building: Radicals at the base, then HSK 1 (writing), HSK 2 (listening), HSK 3 (reading) and HSK 4 (new vocabulary). Locked rooms show a lock.

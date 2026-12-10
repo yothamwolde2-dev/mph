@@ -1,11 +1,11 @@
 // MPH views. Each returns markup; app.js wires the actions.
-import { esc, icon, today, addDays, relDay, fmtShort, fmtLong, isoWeek, weekKey, weekStart, weekRange, ago, kb, greeting, walk, pathTo, progress, areaProgress, statusCounts, leaves } from './core.js?v=1.1.0';
-import { store, WIDGETS, CONFIG } from './store.js?v=1.1.0';
-import { homeLearning } from './lang.js?v=1.1.0';
-import { homeBooks } from './book.js?v=1.1.0';
-import { N } from './notify.js?v=1.1.0';
-import { HW, openToday, nodeInPlan, upcoming } from './plan.js?v=1.1.0';
-import { mindmapCard } from './mindmap.js?v=1.1.0';
+import { esc, icon, today, addDays, relDay, fmtShort, fmtLong, isoWeek, weekKey, weekStart, weekRange, ago, kb, greeting, walk, pathTo, progress, areaProgress, statusCounts, leaves } from './core.js?v=1.1.1';
+import { store, WIDGETS, CONFIG } from './store.js?v=1.1.1';
+import { homeLearning } from './lang.js?v=1.1.1';
+import { homeBooks } from './book.js?v=1.1.1';
+import { N } from './notify.js?v=1.1.1';
+import { HW, openToday, nodeInPlan, upcoming } from './plan.js?v=1.1.1';
+import { mindmapCard } from './mindmap.js?v=1.1.1';
 
 // The MPH wordmark: heavy letters with the green square.
 export const logo = (cls = 'wm') => `<span class="${cls}"><b>MPH</b><i></i></span>`;
