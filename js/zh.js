@@ -1,9 +1,9 @@
 // MPH Chinese (since 1.1). HSK 2.0, levels 1 to 4, plus radicals and strokes. A building with one floor per level.
 // Every word keeps a separate review history per track: v vocabulary (HSK 4), r reading, l listening, w writing (characters).
 // Progress lives in mph_doc_state as 'zh2' (merged between devices by mergeProg: each card carries `at`).
-import { esc, icon } from './core.js?v=1.1.1';
-import { peek, catalog, progress, saveProgress, unlockData } from './content.js?v=1.1.1';
-import { ZP, zhRunAfter } from './zhpages.js?v=1.1.1';
+import { esc, icon } from './core.js?v=1.1.2';
+import { peek, catalog, progress, saveProgress, unlockData } from './content.js?v=1.1.2';
+import { ZP, zhRunAfter } from './zhpages.js?v=1.1.2';
 
 export const redraw = () => window.dispatchEvent(new Event('mph:redraw'));
 export const DAY = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);

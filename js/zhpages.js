@@ -1,6 +1,6 @@
 // MPH Chinese: pages, rounds and exercises. See zh.js for the data, the spaced repetition and the writers.
 import { Z, X, data, prog, save, esc, icon, shuffle, DAY, dkey, rateItem, markObjective, logExercise, doneToday, dueList, dueAll, hardList, todaysNew, newDone, newOpen, checkCore, coreStreak,
-  status, isDue, cardKey, TRACKS, speak, voiceNote, playBtns, hz, sentence, tokPop, wslot, wrGet, wrDrop, animate, lockTag, FLOORS, state, levelsFor, pickLevel, redraw, wordsWith, dayToKey, saveBtn, zhVoices, zhVoice, setZhVoice } from './zh.js?v=1.1.1';
+  status, isDue, cardKey, TRACKS, speak, voiceNote, playBtns, hz, sentence, tokPop, wslot, wrGet, wrDrop, animate, lockTag, FLOORS, state, levelsFor, pickLevel, redraw, wordsWith, dayToKey, saveBtn, zhVoices, zhVoice, setZhVoice } from './zh.js?v=1.1.2';
 
 const D = () => data();
 const W = id => X().byId[id];
@@ -147,7 +147,7 @@ export const ZP = {
     const pool = writingPool(lv); const learned = pool.filter(c => p.cards[cardKey('w', 'c:' + c)]);
     return `${title('Writing', 'Watch the strokes, trace them, then write from memory on the following days.')}${levelChips('writing', lv)}
       <div class="zh-exs">
-        <div class="zh-ex big"><b>Writing lesson</b><small>${lv === 4 ? 'Characters from the HSK 4 words you have learned' : 'Six new characters'}: stroke order, radical, components, then tracing stroke by stroke.</small>${pool.length - learned.length ? btn('zhWLesson', 'Start', `data-lv="${lv}"`, 'btn sm primary') : '<small>All characters here are in your writing track</small>'}</div>
+        <div class="zh-ex big"><b>Writing lesson</b><small>${lv === 4 ? 'Characters from the HSK 4 words you have learned' : 'Six new characters'}: stroke order, radical and components, with tracing when you want it.</small>${pool.length - learned.length ? btn('zhWLesson', 'Start', `data-lv="${lv}"`, 'btn sm primary') : '<small>All characters here are in your writing track</small>'}</div>
         <div class="zh-ex big"><b>Writing flashcards</b><small>${due ? due + ' due. Meaning, pinyin and sound only: write it from memory.' : 'Nothing due. Characters join from the day after their lesson.'}</small>${due ? btn('zhDue', 'Start', 'data-t="w"', 'btn sm primary') : ''}</div>
       </div>
       <section class="panel zh-block"><div class="zh-bh"><h3>${lvName(lv)} characters</h3><span class="zh-pill soft">${learned.length} of ${pool.length} in your writing track</span></div>
@@ -433,8 +433,8 @@ const RUN = {
         <div>${hz(c, ci.p, 'xl')}<p class="zh-lead">${esc(ci.d.split(';')[0])}</p><p>${ci.n || '?'} strokes  ·  Radical <b class="zh-big">${esc(ci.r)}</b></p>
           <p class="zh-comp">${(ci.parts || []).map(x => `<i class="${x === ci.r ? 'rad' : ''}">${esc(x)}</i>`).join('<em>+</em>')}</p>${playBtns(c)}
           ${ci.w && W(ci.w) ? `<p class="muted">${esc(W(ci.w).h)} ${esc(W(ci.w).p)}, ${esc(W(ci.w).m.split(';')[0])}</p>` : ''}</div></div>
-      ${tracing ? `<p class="muted">${r.traced ? 'Well done.' : 'Trace each stroke in order. After one miss the next stroke is shown.'}</p><div class="zh-pn">${btn('zhWWatch', 'Watch again', '', 'btn')}${btn('zhNext', r.traced ? (r.i === r.chars.length - 1 ? 'Finish' : 'Next character') : 'Skip', '', 'btn ' + (r.traced ? 'primary' : ''))}</div>`
-        : `<div class="zh-pn">${btn('zhAnim', 'Replay', `data-k="wl-a-${esc(c)}"`, 'btn')}${btn('zhWTrace', 'Trace it', '', 'btn primary')}</div>`}</div>`;
+      ${tracing ? `<p class="muted">${r.traced ? 'Well done.' : 'Trace each stroke in order. After one miss the next stroke is shown.'}</p><div class="zh-pn">${btn('zhWWatch', 'Watch again', '', 'btn')}${btn('zhNext', r.i === r.chars.length - 1 ? 'Finish' : 'Next character', '', 'btn primary')}</div>`
+        : `<div class="zh-pn"><span class="zh-acts">${btn('zhAnim', 'Replay', `data-k="wl-a-${esc(c)}"`, 'btn')}${btn('zhWTrace', 'Trace it, optional', '', 'btn')}</span>${btn('zhNext', r.i === r.chars.length - 1 ? 'Finish' : 'Next character', '', 'btn primary')}</div>`}</div>`;
   }
 };
 

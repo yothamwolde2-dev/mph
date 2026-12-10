@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2, 10 December 2026
+
+* Chinese writing lessons: tracing is optional. After the animation, Next character moves on; Trace it is there when you want it.
+
 ## 1.1.1, 10 December 2026
 
 * Chinese: new HSK 4 words now come in a fixed random order instead of alphabetical.

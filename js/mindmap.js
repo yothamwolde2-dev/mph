@@ -2,9 +2,9 @@
 // into its items, and so on, like a work breakdown structure. Editing the map edits Projects and editing Projects redraws the map,
 // because both read and write the same tree (store.state.areas). Selecting a branch opens its panel,
 // where you rename it, change its status, add items under it, or go deeper.
-import { esc, icon, mkNode, locate, pathTo, leaves, areaProgress, progress } from './core.js?v=1.1.1';
-import { store, mutate } from './store.js?v=1.1.1';
-import { unlockData } from './content.js?v=1.1.1';
+import { esc, icon, mkNode, locate, pathTo, leaves, areaProgress, progress } from './core.js?v=1.1.2';
+import { store, mutate } from './store.js?v=1.1.2';
+import { unlockData } from './content.js?v=1.1.2';
 
 const S = () => store.state;
 const redraw = () => window.dispatchEvent(new Event('mph:redraw'));
