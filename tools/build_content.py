@@ -376,6 +376,17 @@ $P #b00{min-height:84vh}
                        'section.ch', lambda a: {'t': a.get('data-title'), 'part': a.get('data-part')}, ['#bbtop'], extra)
 
 
+def skills():
+    html = open(src('skills.html'), encoding='utf-8').read()
+    extra = """
+$P{background:#F4F3EE;color:#0B0B0B;font-family:var(--f);font-size:17px;line-height:1.7}
+$P section.ch{scroll-margin-top:124px}
+$P #k00{min-height:84vh}
+"""
+    return web_convert(html, 'skills', 'The Skill Atlas', 'Coordination, Project management, Finance and AI · every skill defined, used, timed',
+                       'section.ch', lambda a: {'t': a.get('data-title'), 'part': a.get('data-part')}, ['#satop'], extra)
+
+
 def incoterms():
     html = open(src('incoterms.html'), encoding='utf-8').read()
     js = html[html.index('<script>'):]
@@ -422,6 +433,8 @@ if __name__ == '__main__':
     scy = smartcity()
     brd, inc = branding(), incoterms()
     sizes['book-branding'] = lock('book-branding', brd)
+    ska = skills()
+    sizes['book-skills'] = lock('book-skills', ska)
     sizes['book-incoterms'] = lock('book-incoterms', inc)
     sizes['book-smartcity'] = lock('book-smartcity', scy)
     sizes['book-integration'] = lock('book-integration', ia)
@@ -454,7 +467,8 @@ if __name__ == '__main__':
             {'id': 'integration', 'title': ia['title'], 'sub': ia['sub'], 'file': 'book-integration', 'v': 1, 'size': sizes['book-integration'], 'chapters': len(ia['sections']), 'kind': 'web', 'tone': 'green'},
             {'id': 'smartcity', 'title': scy['title'], 'sub': scy['sub'], 'file': 'book-smartcity', 'v': 1, 'size': sizes['book-smartcity'], 'chapters': len(scy['sections']), 'kind': 'web', 'tone': 'green'},
             {'id': 'incoterms', 'title': inc['title'], 'sub': inc['sub'], 'file': 'book-incoterms', 'v': 1, 'size': sizes['book-incoterms'], 'chapters': len(inc['sections']), 'kind': 'web', 'tone': 'green'},
-            {'id': 'branding', 'title': brd['title'], 'sub': brd['sub'], 'file': 'book-branding', 'v': 1, 'size': sizes['book-branding'], 'chapters': len(brd['sections']), 'kind': 'web', 'tone': 'light'}] + series_books,
+            {'id': 'branding', 'title': brd['title'], 'sub': brd['sub'], 'file': 'book-branding', 'v': 1, 'size': sizes['book-branding'], 'chapters': len(brd['sections']), 'kind': 'web', 'tone': 'light'},
+            {'id': 'skills', 'title': ska['title'], 'sub': ska['sub'], 'file': 'book-skills', 'v': 1, 'size': sizes['book-skills'], 'chapters': len(ska['sections']), 'kind': 'web', 'tone': 'light'}] + series_books,
         'series': series_meta
     }
     lock('index', index)

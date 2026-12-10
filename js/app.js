@@ -1,16 +1,16 @@
 // MPH app: routing, rendering, actions, upload and the HTML reader.
-import { esc, icon, uid, today, locate, mkNode, kb, clone } from './core.js?v=1.1.2';
-import { MA, MC, mmAfter } from './mindmap.js?v=1.1.2';
-import { zhView, zhAfter } from './zh.js?v=1.1.2';
-import { ZA } from './zhpages.js?v=1.1.2';
-import { store, sb, onChange, mutate, touch, undo, redo, startSession, endSession, importPortfolio, uploadDoc, readDoc, readDocState, saveDocState, CONFIG, snapshot, listSnapshots, readSnapshot } from './store.js?v=1.1.2';
-import * as V from './views.js?v=1.1.2';
-import { R, RA, RC, mountReader, leaveReader, refresh as refreshReader, syncHl } from './reader.js?v=1.1.2';
-import { LA, LC, learningHub, langView, stopSpeech } from './lang.js?v=1.1.2';
-import { bookView, afterRender as bookAfter, BA, BC, bookUndo, libraryView, seriesView } from './book.js?v=1.1.2';
-import { warmContent } from './content.js?v=1.1.2';
-import { planView, PA, PC, taskMenu, addTaskMenu, reminderModal } from './plan.js?v=1.1.2';
-import { startNotify, pushOn, pushOff, pushTest, checkPush } from './notify.js?v=1.1.2';
+import { esc, icon, uid, today, locate, mkNode, kb, clone } from './core.js?v=1.1.3';
+import { MA, MC, mmAfter } from './mindmap.js?v=1.1.3';
+import { zhView, zhAfter } from './zh.js?v=1.1.3';
+import { ZA } from './zhpages.js?v=1.1.3';
+import { store, sb, onChange, mutate, touch, undo, redo, startSession, endSession, importPortfolio, uploadDoc, readDoc, readDocState, saveDocState, CONFIG, snapshot, listSnapshots, readSnapshot } from './store.js?v=1.1.3';
+import * as V from './views.js?v=1.1.3';
+import { R, RA, RC, mountReader, leaveReader, refresh as refreshReader, syncHl } from './reader.js?v=1.1.3';
+import { LA, LC, learningHub, langView, stopSpeech } from './lang.js?v=1.1.3';
+import { bookView, afterRender as bookAfter, BA, BC, bookUndo, libraryView, seriesView } from './book.js?v=1.1.3';
+import { warmContent } from './content.js?v=1.1.3';
+import { planView, PA, PC, taskMenu, addTaskMenu, reminderModal } from './plan.js?v=1.1.3';
+import { startNotify, pushOn, pushOff, pushTest, checkPush } from './notify.js?v=1.1.3';
 
 const $app = document.getElementById('app');
 const $layer = document.getElementById('layer');

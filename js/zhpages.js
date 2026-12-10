@@ -1,6 +1,6 @@
 // MPH Chinese: pages, rounds and exercises. See zh.js for the data, the spaced repetition and the writers.
 import { Z, X, data, prog, save, esc, icon, shuffle, DAY, dkey, rateItem, markObjective, logExercise, doneToday, dueList, dueAll, hardList, todaysNew, newDone, newOpen, checkCore, coreStreak,
-  status, isDue, cardKey, TRACKS, speak, voiceNote, playBtns, hz, sentence, tokPop, wslot, wrGet, wrDrop, animate, lockTag, FLOORS, state, levelsFor, pickLevel, redraw, wordsWith, dayToKey, saveBtn, zhVoices, zhVoice, setZhVoice } from './zh.js?v=1.1.2';
+  status, isDue, cardKey, TRACKS, speak, voiceNote, playBtns, hz, sentence, tokPop, wslot, wrGet, wrDrop, animate, lockTag, FLOORS, state, levelsFor, pickLevel, redraw, wordsWith, dayToKey, saveBtn, zhVoices, zhVoice, setZhVoice } from './zh.js?v=1.1.3';
 
 const D = () => data();
 const W = id => X().byId[id];
@@ -429,7 +429,7 @@ const RUN = {
     if (r.i >= r.chars.length) return `${runHead('Writing lesson', r.chars.length - 1, r.chars.length)}<div class="zh-face"><h3 class="display">${r.chars.map(esc).join(' ')}</h3><p class="muted">Press Finished to add these characters to your writing track. From tomorrow they come back as writing flashcards: meaning, pinyin and sound only, and you write them from memory.</p><div class="zh-pn">${btn('zhQuit', 'Not now', '', 'btn')}${btn('zhWFinish', 'Finished', '', 'btn primary')}</div></div>`;
     const c = r.chars[r.i]; const ci = C(c); const tracing = r.phase === 'trace';
     return `${runHead('Writing lesson', r.i, r.chars.length, lvName(r.lv))}<div class="zh-face left"><div class="zh-hero">
-        <div class="zh-hero-c">${tracing ? wslot(r.tkey, c, 'trace', Math.min(280, innerWidth - 80)) : wslot('wl-a-' + c, c, 'anim', 200)}</div>
+        <div class="zh-hero-c">${tracing ? wslot(r.tkey, c, 'trace', Math.min(280, innerWidth - 80)) : `<div class="zh-forms"><figure>${wslot('wl-a-' + c, c, 'anim', fsz())}<figcaption>Handwritten</figcaption></figure><figure><span class="zh-print" style="width:${fsz()}px;height:${fsz()}px;font-size:${Math.round(fsz() * .75)}px">${esc(c)}</span><figcaption>Printed</figcaption></figure></div>`}</div>
         <div>${hz(c, ci.p, 'xl')}<p class="zh-lead">${esc(ci.d.split(';')[0])}</p><p>${ci.n || '?'} strokes  ·  Radical <b class="zh-big">${esc(ci.r)}</b></p>
           <p class="zh-comp">${(ci.parts || []).map(x => `<i class="${x === ci.r ? 'rad' : ''}">${esc(x)}</i>`).join('<em>+</em>')}</p>${playBtns(c)}
           ${ci.w && W(ci.w) ? `<p class="muted">${esc(W(ci.w).h)} ${esc(W(ci.w).p)}, ${esc(W(ci.w).m.split(';')[0])}</p>` : ''}</div></div>
@@ -438,6 +438,7 @@ const RUN = {
   }
 };
 
+const fsz = () => Math.min(200, Math.floor((innerWidth - 110) / 2));
 function summary() {
   const r = Z.run; const res = r.res; const g = res.filter(x => x.g === 'g').length, y = res.filter(x => x.g === 'y').length, rd = res.filter(x => x.g === 'r').length;
   const obj = r.kind !== 'cards';

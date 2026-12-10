@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3, 10 December 2026
+
+* Library: The Skill Atlas, a new book on Coordination, Project management, Finance and AI. All 44 skills defined, with what each is for, a worked example, how to learn it and how long it takes; a pace slider turns every time into weeks and months at your hours per week.
+* Chinese writing lessons show the handwritten animation and the printed form side by side.
+
 ## 1.1.2, 10 December 2026
 
 * Chinese writing lessons: tracing is optional. After the animation, Next character moves on; Trace it is there when you want it.
