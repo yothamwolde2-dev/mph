@@ -395,8 +395,12 @@ $P #i00{min-height:84vh}
 if __name__ == '__main__':
     sizes = {}
     h2, h3, bk = hsk2(), hsk3(), book()
-    sizes['zh-hsk2'] = lock('zh-hsk2', h2)
-    sizes['zh-hsk3'] = lock('zh-hsk3', h3)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import zh_build
+    zcore, zstrokes, zrep = zh_build.build(SRC, h2, h3)
+    sizes['zh-core'] = lock('zh-core', zcore)
+    sizes['zh-strokes'] = lock('zh-strokes', zstrokes)
+    print('chinese', json.dumps(zrep, ensure_ascii=False))
     sizes['book-cm1'] = lock('book-cm1', bk)
     de1 = textlevel('de_a1', 'a1', 'A1', 'de1')
     om1 = textlevel('om_l1', 'l1', 'Level 1', 'om1')
@@ -426,11 +430,10 @@ if __name__ == '__main__':
     index = {
         'v': 1,
         'languages': [
-            {'id': 'zh', 'name': 'Chinese', 'native': '中文', 'voice': 'zh-CN', 'levels': [
-                {'id': 'hsk2', 'name': 'HSK 2', 'file': 'zh-hsk2', 'v': 1, 'size': sizes['zh-hsk2'], 'counts': {'words': len(h2['words']), 'dialogs': len(h2['dialogs']), 'grammar': len(h2['grammar'])}},
-                {'id': 'hsk3', 'name': 'HSK 3', 'file': 'zh-hsk3', 'v': 1, 'size': sizes['zh-hsk3'], 'counts': {'words': len(h3['words']), 'dialogs': len(h3['dialogs']), 'grammar': len(h3['grammar'])}},
-                {'id': 'hsk4', 'name': 'HSK 4', 'locked': True},
-                {'id': 'hsk5', 'name': 'HSK 5', 'locked': True}]},
+            # Chinese since MPH 1.1: its own course (js/zh.js), HSK 2.0 levels 1 to 4 plus radicals, one data file and one stroke file
+            {'id': 'zh', 'name': 'Chinese', 'native': '中文', 'voice': 'zh-CN', 'course': 'zh', 'std': 'HSK 2.0',
+             'core': 'zh-core', 'coreV': 1, 'coreSize': sizes['zh-core'], 'strokes': 'zh-strokes', 'strokesV': 1, 'strokesSize': sizes['zh-strokes'],
+             'levels': [{'id': 'rad', 'name': 'Radicals'}, {'id': '1', 'name': 'HSK 1'}, {'id': '2', 'name': 'HSK 2'}, {'id': '3', 'name': 'HSK 3'}, {'id': '4', 'name': 'HSK 4'}, {'id': '5', 'name': 'HSK 5', 'locked': True}]},
             {'id': 'de', 'name': 'German', 'native': 'Deutsch', 'voice': 'de-DE',
              'ui': {'script': 'Deutsch', 'roman': None, 'recall': 'Say or write it in German', 'hear': 'Choose the word you hear', 'search': 'Search German or English', 'latin': True, 'reading': True},
              'levels': [

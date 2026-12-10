@@ -1,11 +1,11 @@
 // MPH views. Each returns markup; app.js wires the actions.
-import { esc, icon, today, addDays, relDay, fmtShort, fmtLong, isoWeek, weekKey, weekStart, weekRange, ago, kb, greeting, walk, pathTo, progress, areaProgress, statusCounts, leaves } from './core.js?v=1.0.2';
-import { store, WIDGETS, CONFIG } from './store.js?v=1.0.2';
-import { homeLearning } from './lang.js?v=1.0.2';
-import { homeBooks } from './book.js?v=1.0.2';
-import { N } from './notify.js?v=1.0.2';
-import { HW, openToday, nodeInPlan, upcoming } from './plan.js?v=1.0.2';
-import { mindmapCard } from './mindmap.js?v=1.0.2';
+import { esc, icon, today, addDays, relDay, fmtShort, fmtLong, isoWeek, weekKey, weekStart, weekRange, ago, kb, greeting, walk, pathTo, progress, areaProgress, statusCounts, leaves } from './core.js?v=1.1.0';
+import { store, WIDGETS, CONFIG } from './store.js?v=1.1.0';
+import { homeLearning } from './lang.js?v=1.1.0';
+import { homeBooks } from './book.js?v=1.1.0';
+import { N } from './notify.js?v=1.1.0';
+import { HW, openToday, nodeInPlan, upcoming } from './plan.js?v=1.1.0';
+import { mindmapCard } from './mindmap.js?v=1.1.0';
 
 // The MPH wordmark: heavy letters with the green square.
 export const logo = (cls = 'wm') => `<span class="${cls}"><b>MPH</b><i></i></span>`;
@@ -173,7 +173,7 @@ function node(n, depth, ui) {
   const opts = S().statuses.map(o => `<option value="${esc(o.key)}" ${o.key === n.st ? 'selected' : ''}>${esc(o.label)}</option>`).join('');
   return `<div class="node ${sub ? 'sub' : 'proj'}" style="padding-left:${8 + depth * 22}px">
       ${has ? `<button class="tw ${open ? 'open' : ''}" data-act="toggle" data-id="${n.id}" aria-label="${open ? 'Collapse' : 'Expand'}">${icon('chev', 15)}</button>` : `<span class="tw"></span>`}
-      ${sub ? `<i class="dot" style="background:${s.color}"></i>` : prioBadge(n)}
+      ${sub ? `<i class="dot" style="background:${s.color}"></i>` : ''}
       <div class="nt" data-act="openNode" data-id="${n.id}"><b>${esc(n.t)}</b>${metaBits.length ? `<small>${metaBits.join(' · ')}</small>` : ''}</div>
       ${has ? `<span class="meter mini"><i style="width:${p}%"></i></span><span class="mini-pct num">${p}%</span>` : ''}
       <button class="iconbtn plan-btn ${inPlan ? 'on' : ''}" data-act="addToTask" data-id="${n.id}" aria-label="${inPlan ? 'In your plan' : 'Add to tasks'}" title="${inPlan ? 'In your plan' : 'Add to Today or This week'}">${icon(inPlan ? 'check' : 'addtask', 15)}</button>
@@ -205,7 +205,7 @@ export function drawer(id) {
       ${isSub ? '' : `<input class="inline muted" style="margin-top:6px" data-chg="desc" data-id="${n.id}" value="${esc(n.s)}" placeholder="Add a short description">`}</div>`;
   // Sub items stay light: status, plan, notes, reminders, delete.
   if (isSub) return head + statusBlock + planBlock + notes + rems + del + `</div></aside>`;
-  const prio = isArea ? '' : `<div><span class="label">Priority</span><div class="prio-pick">${[['', 'None'], ['High', '1 High'], ['Medium', '2 Medium'], ['Low', '3 Low']].map(([v, l]) => `<button class="${(n.pr || '') === v ? 'on' : ''} p${PRIO[v] || 0}" data-act="prioSet" data-id="${n.id}" data-v="${v}">${l}</button>`).join('')}</div></div>
+  const prio = isArea ? '' : `<div><span class="label">Priority</span><div class="prio-pick">${[['', 'None'], ['High', 'High'], ['Medium', 'Medium'], ['Low', 'Low']].map(([v, l]) => `<button class="${(n.pr || '') === v ? 'on' : ''} p${PRIO[v] || 0}" data-act="prioSet" data-id="${n.id}" data-v="${v}">${l}</button>`).join('')}</div></div>
       <div>${n.due ? `<label><span class="label">Due date</span><div class="addline" style="margin:0"><input type="date" class="field" data-chg="due" data-id="${n.id}" value="${esc(n.due)}"><button class="btn" data-act="dueClear" data-id="${n.id}">Clear</button></div></label>` : `<button class="btn sm ghost" data-act="dueShow" data-id="${n.id}">${icon('plus', 13)}Add a due date</button><input type="date" class="field" data-chg="due" data-id="${n.id}" id="due-${n.id}" hidden style="margin-top:8px">`}</div>`;
   const subs = `<div><span class="label">Sub items</span>
         ${(n.k || []).map(c => { const cs = stOf(c.st); return `<div class="row"><i class="dot" style="background:${cs.color}"></i><div class="grow" data-act="openNode" data-id="${c.id}" style="cursor:pointer"><div class="title">${esc(c.t)}</div></div><span class="chip">${esc(cs.label)}</span></div>`; }).join('') || `<p class="empty">None yet.</p>`}

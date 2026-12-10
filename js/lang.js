@@ -1,13 +1,15 @@
 // MPH Languages: Chinese (HSK 2, HSK 3; HSK 4 and 5 locked), German (A1), Afaan Oromo (level 1).
 // Each language says in the catalog how its screens are labelled (ui) and which device voice reads it (voice).
 // Flashcards with spaced repetition, dialogs with audio, listening drills, grammar, words.
-import { esc, icon } from './core.js?v=1.0.2';
-import { catalog, peek, progress, saveProgress } from './content.js?v=1.0.2';
+import { esc, icon } from './core.js?v=1.1.0';
+import { catalog, peek, progress, saveProgress } from './content.js?v=1.1.0';
 
 const redraw = () => window.dispatchEvent(new Event('mph:redraw'));
 const toast = (t, undo) => window.dispatchEvent(new CustomEvent('mph:toast', { detail: { text: t, undo } }));
 const DAY = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// a random order that stays the same for one question (so a redraw does not reshuffle it)
+const seeded = (key, n) => { let h = 2166136261; for (const c of String(key)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } const rnd = () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (a, n, not) => shuffle(a.filter(x => x !== not)).slice(0, n);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -127,7 +129,7 @@ export function learningHub(extra) {
   if (!idx) return loading();
   if (idx.__error) return err();
   const langs = idx.languages.map(l => {
-    const p = !l.locked ? prog(l.id) : null;
+    const p = !l.locked && !l.course ? prog(l.id) : null;
     const lv = (l.levels || []).filter(v => !v.locked);
     const sub = l.locked ? 'Coming soon' : lv.map(v => v.name).join(' · ');
     let meta = '';
@@ -256,7 +258,7 @@ function dialogView(langId, lv, data, p, idx) {
       ${l.s ? `<span class="lx-spk s${'ABC'.indexOf(l.s)}">${esc(l.s)}</span>` : ''}
       <span class="grow">${hide ? `<span class="lx-hidden">${icon('sound', 14)} Line ${i + 1}</span>` : `${P.hz ? `<b>${esc(l.h)}</b>` : ''}${P.py && UI().roman && l.p ? `<small class="py">${esc(l.p)}</small>` : ''}${P.en ? `<small>${esc(l.e)}</small>` : ''}`}</span></button>`).join('');
   const qs = d.q.map((q, qi) => { const a = ans[qi]; return `<div class="lx-q"><b>${qi + 1}. ${esc(q.qe)}</b><button class="lx-qzh" data-act="lxSay" data-t="${esc(q.qh)}">${icon('sound', 13)}${esc(q.qh)}</button>
-      <div class="lx-opts">${q.o.map((o, oi) => `<button class="${a === undefined ? '' : oi === q.a ? 'ok' : oi === a ? 'bad' : ''}" data-act="lxAns" data-d="${d.id}" data-q="${qi}" data-o="${oi}" ${a !== undefined ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div></div>`; }).join('');
+      <div class="lx-opts">${seeded(d.id + ':' + qi, q.o.length).map(oi => [q.o[oi], oi]).map(([o, oi]) => `<button class="${a === undefined ? '' : oi === q.a ? 'ok' : oi === a ? 'bad' : ''}" data-act="lxAns" data-d="${d.id}" data-q="${qi}" data-o="${oi}" ${a !== undefined ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div></div>`; }).join('');
   const done = d.q.length && Object.keys(ans).length === d.q.length;
   const score = d.q.filter((q, qi) => ans[qi] === q.a).length;
   return `<div class="lx-dhead">${backLink(`#/lang/${langId}/${lv.id}/dialogs`)}<div class="grow"><b class="display">${esc(d.te)}</b><small class="lx-zh">${esc(d.t)}</small></div></div>
@@ -366,7 +368,7 @@ function lessonView(langId, lv, data, p, i) {
   const cDone = l.check.length && Object.keys(A).length === l.check.length;
   const cScore = l.check.filter((q, qi) => A[qi] === q.a).length;
   const cSec = l.check.length ? `<div class="lx-qs">${l.check.map((q, qi) => { const a = A[qi]; const ans = a !== undefined;
-      const order = q.o.map((o, oi) => oi).sort((x, y) => hash(l.id + q.q + x) - hash(l.id + q.q + y));
+      const order = seeded(l.id + q.q, q.o.length);
       return `<div class="lx-q"><b>${qi + 1}. ${tl(q.q)}</b>${q.qe ? `<small class="faint" style="display:block;margin-top:4px">${esc(q.qe)}</small>` : ''}<div class="lx-opts">${order.map(oi => `<button class="${!ans ? '' : oi === q.a ? 'ok' : oi === a ? 'bad' : ''}" data-act="lxChk" data-l="${l.id}" data-q="${qi}" data-o="${oi}" ${ans ? 'disabled' : ''}>${tl(q.o[oi])}</button>`).join('')}</div>
         ${ans ? `<p class="bk-why"><b>${a === q.a ? 'Right.' : 'Answer: ' + tl(q.o[q.a])}</b> ${tl(q.e)}</p>` : ''}</div>`; }).join('')}
       ${cDone ? `<div class="lx-exdone"><b class="display">${cScore} / ${l.check.length}</b><span class="muted">${cScore === l.check.length ? 'Perfect. This lesson is yours.' : cScore >= l.check.length * 0.8 ? 'Strong. Look at the one you missed.' : 'Read the lesson again, then retry.'}</span><button class="btn" data-act="lxChkRetry" data-l="${l.id}">Try again</button></div>` : ''}</div>` : '';
@@ -469,7 +471,7 @@ function mistakesView(langId, lv, data, p) {
   const items = list.map((q, qi) => {
     const a = A[qi]; const ans = a !== undefined;
     const ok = ans && (q.o ? a === q.a : (Array.isArray(q.a) ? q.a : [q.a]).some(v => norm(v) === norm(a)));
-    const order = q.o ? q.o.map((o, oi) => oi).sort((x, y) => hash(q.key + y) - hash(q.key + x)) : [];
+    const order = q.o ? seeded(q.key, q.o.length) : [];
     const body = q.o ? `<div class="lx-opts">${order.map(oi => `<button class="${!ans ? '' : oi === q.a ? 'ok' : oi === a ? 'bad' : ''}" data-act="lxMis" data-q="${qi}" data-o="${oi}" ${ans ? 'disabled' : ''}>${tl(q.o[oi])}</button>`).join('')}</div>`
       : `<div class="addline lx-type"><input class="field ${ans ? (ok ? 'ok' : 'bad') : ''}" data-k="mis-${qi}" data-enter="lxMisType" data-q="${qi}" value="${esc(ans ? a : '')}" ${ans ? 'disabled' : ''} placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false">${ans ? '' : `<button class="btn" data-act="lxMisType" data-q="${qi}">Check</button>`}</div>`;
     const fb = ans ? `<p class="bk-why"><b>${ok ? 'Right. This one leaves your list.' : 'Answer: ' + tl(q.o ? q.o[q.a] : (Array.isArray(q.a) ? q.a[0] : q.a))}</b> ${tl(q.e || '')}</p>` : '';
@@ -544,7 +546,7 @@ function exerciseSet(langId, lv, data, p, i) {
   const items = x.items.map((q, qi) => {
     const a = A[qi]; const answered = a !== undefined;
     const ok = answered && (q.o ? a === q.a : (Array.isArray(q.a) ? q.a : [q.a]).some(v => norm(v) === norm(a)));
-    const order = q.o ? q.o.map((o, oi) => oi).sort((x, y) => hash(q.q + x) - hash(q.q + y)) : [];
+    const order = q.o ? seeded(q.q, q.o.length) : [];
     const body = q.o ? `<div class="lx-opts">${order.map(oi => [q.o[oi], oi]).map(([o, oi]) => `<button class="${!answered ? '' : oi === q.a ? 'ok' : oi === a ? 'bad' : ''}" data-act="lxEx" data-x="${x.id}" data-q="${qi}" data-o="${oi}" ${answered ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`
       : `<div class="addline lx-type"><input class="field ${answered ? (ok ? 'ok' : 'bad') : ''}" data-k="ex-${x.id}-${qi}" data-enter="lxExType" data-x="${x.id}" data-q="${qi}" value="${esc(answered ? a : '')}" ${answered ? 'disabled' : ''} placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false">${answered ? '' : `<button class="btn" data-act="lxExType" data-x="${x.id}" data-q="${qi}">Check</button>`}</div>`;
     const fb = answered ? `<p class="bk-why"><b>${ok ? 'Right.' : 'Answer: ' + esc(q.o ? q.o[q.a] : (Array.isArray(q.a) ? q.a[0] : q.a))}</b> ${esc(q.e || '')}${q.h ? ` <button class="lx-qzh" data-act="lxSay" data-t="${esc(q.h)}">${icon('sound', 13)}${esc(q.h)}</button>` : ''}</p>` : '';
@@ -708,7 +710,8 @@ export function homeLearning() {
   const tiles = [];
   idx.languages.filter(l => !l.locked).forEach(l => {
     const p = prog(l.id); let due = 0;
-    (l.levels || []).filter(v => !v.locked).forEach(v => { const d = peek(v.file, v.v, redraw); if (d && !d.__error && p) d.words.forEach(w => { const c = p.cards[w.id + '|read']; if (c && c.due <= today) due++; }); });
+    if (l.course) { tiles.push(`<a class="doc" href="#/lang/${l.id}"><span class="bar"></span><div><span class="kind">Language</span><span class="dtitle">${esc(l.name)} ${esc(l.native)}</span></div><span class="dmeta"><span>Today's plan</span><span>${esc(l.std || '')}</span></span></a>`); return; }
+    (l.levels || []).filter(v => !v.locked && v.file).forEach(v => { const d = peek(v.file, v.v, redraw); if (d && !d.__error && p) d.words.forEach(w => { const c = p.cards[w.id + '|read']; if (c && c.due <= today) due++; }); });
     tiles.push(`<a class="doc" href="#/lang/${l.id}"><span class="bar"></span><div><span class="kind">Language</span><span class="dtitle">${esc(l.name)} ${esc(l.native)}</span></div><span class="dmeta"><span>${due ? due + ' cards due' : 'Practise today'}</span><span>${p ? streak(p) + ' day streak' : ''}</span></span></a>`);
   });
   return `<div class="docs">${tiles.join('')}</div>`;

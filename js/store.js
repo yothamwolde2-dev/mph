@@ -1,11 +1,11 @@
 // MPH store: login, workspace state, undo and redo, saving and syncing with Supabase.
-import { uid, clone, DEFAULT_STATUSES, mkNode, mergeProg } from './core.js?v=1.0.2';
+import { uid, clone, DEFAULT_STATUSES, mkNode, mergeProg } from './core.js?v=1.1.0';
 
 export const CONFIG = {
   url: 'https://ibudcfsqsxjgxmngwrhk.supabase.co',
   key: 'sb_publishable_26qRWYPGawMiYPUPBsI1NA_HS2MuWOv',
   bucket: 'mph-files',
-  version: '1.0.2'
+  version: '1.1.0'
 };
 
 export const sb = window.supabase.createClient(CONFIG.url, CONFIG.key, {

@@ -1,14 +1,16 @@
 // MPH app: routing, rendering, actions, upload and the HTML reader.
-import { esc, icon, uid, today, locate, mkNode, kb, clone } from './core.js?v=1.0.2';
-import { MA, MC, mmAfter } from './mindmap.js?v=1.0.2';
-import { store, sb, onChange, mutate, touch, undo, redo, startSession, endSession, importPortfolio, uploadDoc, readDoc, readDocState, saveDocState, CONFIG, snapshot, listSnapshots, readSnapshot } from './store.js?v=1.0.2';
-import * as V from './views.js?v=1.0.2';
-import { R, RA, RC, mountReader, leaveReader, refresh as refreshReader, syncHl } from './reader.js?v=1.0.2';
-import { LA, LC, learningHub, langView, stopSpeech } from './lang.js?v=1.0.2';
-import { bookView, afterRender as bookAfter, BA, BC, bookUndo, libraryView, seriesView } from './book.js?v=1.0.2';
-import { warmContent } from './content.js?v=1.0.2';
-import { planView, PA, PC, taskMenu, addTaskMenu, reminderModal } from './plan.js?v=1.0.2';
-import { startNotify, pushOn, pushOff, pushTest, checkPush } from './notify.js?v=1.0.2';
+import { esc, icon, uid, today, locate, mkNode, kb, clone } from './core.js?v=1.1.0';
+import { MA, MC, mmAfter } from './mindmap.js?v=1.1.0';
+import { zhView, zhAfter } from './zh.js?v=1.1.0';
+import { ZA } from './zhpages.js?v=1.1.0';
+import { store, sb, onChange, mutate, touch, undo, redo, startSession, endSession, importPortfolio, uploadDoc, readDoc, readDocState, saveDocState, CONFIG, snapshot, listSnapshots, readSnapshot } from './store.js?v=1.1.0';
+import * as V from './views.js?v=1.1.0';
+import { R, RA, RC, mountReader, leaveReader, refresh as refreshReader, syncHl } from './reader.js?v=1.1.0';
+import { LA, LC, learningHub, langView, stopSpeech } from './lang.js?v=1.1.0';
+import { bookView, afterRender as bookAfter, BA, BC, bookUndo, libraryView, seriesView } from './book.js?v=1.1.0';
+import { warmContent } from './content.js?v=1.1.0';
+import { planView, PA, PC, taskMenu, addTaskMenu, reminderModal } from './plan.js?v=1.1.0';
+import { startNotify, pushOn, pushOff, pushTest, checkPush } from './notify.js?v=1.1.0';
 
 const $app = document.getElementById('app');
 const $layer = document.getElementById('layer');
@@ -21,7 +23,7 @@ const ui = {
 function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }
 function keep(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-let lastRoute = null;
+let lastRoute = null, lastHTML = '';
 const route = () => (location.hash.replace(/^#\/?/, '') || 'home');
 
 // RENDER
@@ -35,13 +37,17 @@ function render() {
   const base = r.split('/')[0];
   if (base === 'tasks' || base === 'week') { location.replace('#/plan'); return; }
   const inner = base === 'projects' ? V.projects(ui) : base === 'plan' ? planView()
-    : base === 'learning' ? learningHub() : base === 'lang' ? langView(r.split('/').slice(1)) : base === 'book' ? bookView(r.split('/').slice(1)) : base === 'series' ? seriesView(r.split('/').slice(1))
+    : base === 'learning' ? learningHub() : base === 'lang' ? (r.split('/')[1] === 'zh' ? zhView(r.split('/').slice(2)) : langView(r.split('/').slice(1))) : base === 'book' ? bookView(r.split('/').slice(1)) : base === 'series' ? seriesView(r.split('/').slice(1))
     : base === 'library' ? libraryView(store.state.docs.length ? V.shelf('library', ui, true) : '') : base === 'settings' ? V.settings(ui) : V.home(ui);
   const inner2 = base === 'home' ? installBanner() + inner : inner;
   const a = document.activeElement; const fk = a && a.dataset ? a.dataset.k : null;
   const sy = window.scrollY;
-  $app.innerHTML = V.shell(r, inner2);
+  // Redraw only when something changed: a sync that brings nothing new leaves the screen (and any writing in progress) untouched.
+  const html = V.shell(r, inner2);
+  const same = html === lastHTML && r === lastRoute && $app.firstElementChild;
+  if (!same) { $app.innerHTML = html; lastHTML = html; }
   if (r !== lastRoute) { const v = document.getElementById('view'); if (v) v.classList.add('enter'); lastRoute = r; }
+  if (base === 'lang' && r.split('/')[1] === 'zh') zhAfter();
   if (base === 'book') bookAfter();
   if (base === 'home') mmAfter();
   window.scrollTo(0, sy);
@@ -287,7 +293,7 @@ const C = {
   }
 };
 
-Object.assign(A, RA, LA, BA, PA, MA); Object.assign(C, RC, BC, PC, LC, MC);
+Object.assign(A, RA, LA, BA, PA, MA, ZA); Object.assign(C, RC, BC, PC, LC, MC);
 window.addEventListener('mph:menu', e => { const { type, id, e: ev } = e.detail; openMenu(type, id, ev); });
 window.addEventListener('mph:closemenu', () => { ui.menu = null; renderLayer(); });
 window.addEventListener('mph:focus', e => { ui.wantFocus = e.detail; });

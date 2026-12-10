@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0, 10 December 2026
+
+* Chinese is rebuilt as one course on the HSK 2.0 standard (the six old levels), shown as a building: Radicals at the base, then HSK 1 (writing), HSK 2 (listening), HSK 3 (reading) and HSK 4 (new vocabulary). Locked rooms show a lock.
+* Today page: the required core is all due flashcards plus five new HSK 4 words; reviews come first. Recommended: one HSK 3 reading, one HSK 2 listening, one writing session, one radical lesson and a YouTube tick box.
+* Spaced repetition per track (reading, listening, writing, vocabulary) with three ratings only: Red, Yellow, Green. Red words go to Hard Words and leave after two Greens in a row.
+* Reading: stories and dialogues with tap to look up, recall rounds of exactly 10, fill in the blank, sentence ordering. Listening: recall rounds by sound, dialogues line by line, dictation, tone training.
+* Writing with stroke animation and tracing (Hanzi Writer), Finished lessons come back as writing flashcards the next day with a suggested rating.
+* 100 radical lessons with stories, examples and quizzes; all 214 Kangxi radicals; the basic and compound strokes and the stroke order rules.
+* Sunday quiz of the week's words in two parts (20 and 15). A Progress page with tracks, a 30 day chart and the core streak.
+* Answer positions are now shuffled everywhere (the right answer was usually the second one).
+* Projects no longer show priority numbers; the Plan page no longer shows the green priority dots.
+* Screens no longer redraw when nothing changed, which removes the short flicker on the Mac.
+
 ## 1.0.2, 5 December 2026
 
 * MPH Presenter, a separate app, now lives at /mph/presenter/. MPH's offline copy leaves that folder alone, so the two apps never mix.
