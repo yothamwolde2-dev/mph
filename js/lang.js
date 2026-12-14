@@ -1,8 +1,8 @@
-// MPH Languages: Chinese (HSK 2, HSK 3; HSK 4 and 5 locked), German (A1), Afaan Oromo (level 1).
+// MPH Languages: Chinese (own app in zh.js), German (A1), Afaan Oromo (Foundations and Level 1).
 // Each language says in the catalog how its screens are labelled (ui) and which device voice reads it (voice).
 // Flashcards with spaced repetition, dialogs with audio, listening drills, grammar, words.
-import { esc, icon } from './core.js?v=1.1.3';
-import { catalog, peek, progress, saveProgress } from './content.js?v=1.1.3';
+import { esc, icon } from './core.js?v=1.1.4';
+import { catalog, peek, progress, saveProgress } from './content.js?v=1.1.4';
 
 const redraw = () => window.dispatchEvent(new Event('mph:redraw'));
 const toast = (t, undo) => window.dispatchEvent(new CustomEvent('mph:toast', { detail: { text: t, undo } }));
@@ -166,7 +166,7 @@ export function langView(parts) {
     : `<a class="lx-chip ${v.id === lv.id ? 'on' : ''}" href="#/lang/${langId}/${v.id}/${t}">${esc(v.name)}</a>`).join('');
   const hasEx = data && !data.__error && data.exercises && data.exercises.length;
   const noaudio = lang.ui && lang.ui.noaudio;
-  const tabs = [...(hasCourse ? [['course', 'Course']] : []), ['cards', 'Flashcards'], ['dialogs', (data && data.passages && data.passages.length && lang.ui && lang.ui.reading) ? 'Dialogs and reading' : 'Dialogs'], ...(noaudio ? [] : [['listen', 'Listening']]), ['grammar', 'Grammar'], ...(hasEx ? [['practice', 'Exercises']] : []), ['words', 'Words'], ['progress', 'Progress']]
+  const tabs = [...(hasCourse ? [['course', 'Course']] : []), ['cards', 'Flashcards'], ['dialogs', (data && data.passages && data.passages.length && lang.ui && lang.ui.reading) ? (data.dialogs && data.dialogs.length ? 'Dialogs and reading' : 'Reading') : 'Dialogs'], ...(noaudio ? [] : [['listen', 'Listening']]), ...(data && data.grammar && !data.grammar.length ? [] : [['grammar', 'Grammar']]), ...(hasEx ? [['practice', 'Exercises']] : []), ['words', 'Words'], ['progress', 'Progress']]
     .map(([id, n]) => `<a class="lx-tab ${t === id ? 'on' : ''}" href="#/lang/${langId}/${lv.id}/${id}">${n}</a>`).join('');
   let body = loading('Unlocking ' + lv.name);
   if (data && data.__error) body = err();
@@ -211,7 +211,7 @@ function cardsView(langId, lv, data, p) {
     const gDue = data.grammar.filter(g => { const c = p.cards[g.id + '|g']; return c && c.due <= today; }).length;
     return `<div class="lx-decks">${modes.map(([m, n, d]) => `<button class="lx-deck ${P.mode === m ? 'on' : ''}" data-act="lxStart" data-deck="words" data-mode="${m}">
         <span class="eyebrow">Vocabulary</span><b class="display">${n}</b><small>${d}</small><span class="lx-dn"><em>${dueOf(m)}</em> due · <em>${Math.min(newOf(m), P.newPerDay)}</em> new</span></button>`).join('')}
-      <button class="lx-deck" data-act="lxStart" data-deck="grammar" data-mode="g"><span class="eyebrow">Grammar</span><b class="display">Patterns</b><small>${data.grammar.length} points with examples</small><span class="lx-dn"><em>${gDue}</em> due · <em>${data.grammar.filter(g => !p.cards[g.id + '|g']).length}</em> unseen</span></button></div>
+      ${data.grammar.length ? `<button class="lx-deck" data-act="lxStart" data-deck="grammar" data-mode="g"><span class="eyebrow">Grammar</span><b class="display">Patterns</b><small>${data.grammar.length} points with examples</small><span class="lx-dn"><em>${gDue}</em> due · <em>${data.grammar.filter(g => !p.cards[g.id + '|g']).length}</em> unseen</span></button>` : ''}</div>
       <div class="lx-set"><span class="faint">New words per day</span>${[10, 15, 20, 30].map(n => `<button class="lx-mini ${P.newPerDay === n ? 'on' : ''}" data-act="lxNew" data-n="${n}">${n}</button>`).join('')}</div>`;
   }
   if (s.i >= s.queue.length) {

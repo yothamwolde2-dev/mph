@@ -414,11 +414,14 @@ if __name__ == '__main__':
     print('chinese', json.dumps(zrep, ensure_ascii=False))
     sizes['book-cm1'] = lock('book-cm1', bk)
     de1 = textlevel('de_a1', 'a1', 'A1', 'de1')
+    # Afaan Oromo (since 1.1.4): Foundations and Level 1 of Yotham's own standard, both open; no audio
+    # (no good Oromo voice exists, so listening is left out until one does). Sources come from the course
+    # builder in the sources folder: om_course/gen_om.py then om_course/to_mph.py write om_f_*.txt and om_l1_*.txt.
+    omf = textlevel('om_f', 'f', 'Foundations', 'omf')
     om1 = textlevel('om_l1', 'l1', 'Level 1', 'om1')
     sizes['de-a1'] = lock('de-a1', de1)
+    sizes['om-f'] = lock('om-f', omf)
     sizes['om-l1'] = lock('om-l1', om1)
-    om_voice = tts(om1, 'om', 'om_l1_audio')
-    if om_voice: sizes['om-l1-audio'] = lock('om-l1-audio', {'clips': om_voice})
     series_meta, series_books = [], []
     for sr, books in all_series():
         for n, sbk in books.items():
@@ -454,12 +457,13 @@ if __name__ == '__main__':
                 {'id': 'a2', 'name': 'A2', 'locked': True},
                 {'id': 'b1', 'name': 'B1', 'locked': True}]},
             {'id': 'om', 'name': 'Afaan Oromo', 'native': 'Afaan Oromoo', 'voice': 'om-ET',
-             'ui': {'script': 'Oromoo', 'roman': None, 'recall': 'Say or write it in Afaan Oromo', 'hear': 'Choose the word you hear', 'search': 'Search Afaan Oromo or English', 'latin': True, 'reading': True, 'noaudio': 'om-l1-audio' not in sizes,
+             'ui': {'script': 'Oromoo', 'roman': None, 'recall': 'Say or write it in Afaan Oromo', 'hear': 'Choose the word you hear', 'search': 'Search Afaan Oromo or English', 'latin': True, 'reading': True, 'noaudio': True,
                     'novoice': 'Phones and Macs have no Afaan Oromo voice yet, so read the lines aloud yourself.'},
-             'note': 'Level 1 is written in standard Qubee spelling. The voice is a computer voice that follows Qubee exactly, so it is regular but not native: confirm the sound of ejectives (q, x, c, ph) and the glottal stop with a native speaker.',
+             'note': 'Yotham\'s own standard in four levels after Foundations: 400, 600, 800 and 1,000 words at five new words a day. Foundations and Level 1 are open together. Listening is left out until a good Afaan Oromo voice exists.',
              'levels': [
-                {'id': 'l1', 'name': 'Level 1', 'file': 'om-l1', 'v': 2, 'size': sizes['om-l1'], **({'audio': 'om-l1-audio', 'audioV': 1} if 'om-l1-audio' in sizes else {}), 'counts': {'words': len(om1['words']), 'dialogs': len(om1['dialogs']), 'grammar': len(om1['grammar']), 'lessons': len(om1['lessons'])}},
-                {'id': 'l2', 'name': 'Level 2', 'locked': True}]}],
+                {'id': 'f', 'name': 'Foundations', 'file': 'om-f', 'v': 1, 'size': sizes['om-f'], 'counts': {'words': len(omf['words']), 'dialogs': len(omf['passages']), 'grammar': 0, 'lessons': len(omf['lessons'])}},
+                {'id': 'l1', 'name': 'Level 1', 'file': 'om-l1', 'v': 3, 'size': sizes['om-l1'], 'counts': {'words': len(om1['words']), 'dialogs': len(om1['passages']), 'grammar': len(om1['grammar']), 'lessons': len(om1['lessons'])}},
+                {'id': 'l2', 'name': 'Level 2', 'locked': True}, {'id': 'l3', 'name': 'Level 3', 'locked': True}, {'id': 'l4', 'name': 'Level 4', 'locked': True}]}],
         'books': [
             {'id': 'cm1', 'title': 'Corporate Management', 'sub': 'Book 1 · How companies work, from structure to strategy', 'file': 'book-cm1', 'v': 1, 'size': sizes['book-cm1'], 'chapters': len(bk['ch']), 'kind': 'study', 'tone': 'green'},
             {'id': 'coffee', 'title': cf['title'], 'sub': cf['sub'], 'file': 'book-coffee', 'v': 1, 'size': sizes['book-coffee'], 'chapters': len(cf['sections']), 'kind': 'web', 'tone': 'coffee'},

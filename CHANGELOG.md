@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.4, 14 December 2026
+
+* Afaan Oromo is rebuilt on Yotham's own standard: Foundations (14 days and an exam) and Level 1 (400 words in 80 days of five, 24 grammar points, 80 readings and an exam), both open at the same time. Levels 2 to 4 are shown locked.
+* Foundations has 405 practice questions, about 25 a day: the lesson questions plus extra practice on every word in the lesson, both ways, and typing in Qubee. Its 80 words are in the flashcards.
+* The robotic computer voice for Afaan Oromo is removed; listening returns when a good voice exists.
+* Languages hide the Grammar tab when a level has no grammar.
+
 ## 1.1.3, 10 December 2026
 
 * Library: The Skill Atlas, a new book on Coordination, Project management, Finance and AI. All 44 skills defined, with what each is for, a worked example, how to learn it and how long it takes; a pace slider turns every time into weeks and months at your hours per week.
