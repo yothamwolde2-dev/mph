@@ -4,7 +4,7 @@ Read this before changing anything. It is the brief for every upgrade.
 
 ## What MPH is
 
-A personal app for Yotham, used on an M1 Mac and an iPhone. It brings projects, tasks, weekly goals, learning and an HTML document reader into one place. It is installed from the browser as a home screen app (no App Store, no build step). Running cost must stay at zero.
+A personal study app for Yotham, used on an M1 Mac and an iPhone. Since 1.2 it is education only: Today, Learning (Chinese, German, Afaan Oromo), Library and Notebook. Projects, Plan, the mind map and the calendar are hidden (Yotham uses other apps for them); their code and data are kept, and their routes redirect to Today. Dialogue practice is the main focus for what comes next. It is installed from the browser as a home screen app (no App Store, no build step). Running cost must stay at zero.
 
 ## How it is built
 
@@ -33,6 +33,7 @@ A personal app for Yotham, used on an M1 Mac and an iPhone. It brings projects, 
 * `tools/webbook.py` converts a self contained HTML document into a web book: scopes its CSS to `.wb-<id>`, hides its own navigation chrome, keeps its script, extracts section text for search.
 * `content/*.bin` private content, locked with AES-256-GCM. `content/_sources.bin` is the locked source material.
 * `tools/build_content.py` builds and locks content; `tools/unpack_sources.py` unlocks the sources.
+* `js/study.js` (since 1.2) Today (`todayView`) and Notebook (`notebookView`). The Library shelf shows only the ids in `SHELF` in book.js (now the Coffee manual).
 * `js/app.js` routing, the action handlers (`A` for clicks, `C` for field changes), dialogs, menus and the reader.
 * `js/supabase.js` the Supabase client library (v2.45.4), kept local. `js/vendor/three.min.js` three.js r147 plus GLTFLoader for the 3D models in web books.
 * `tools/standalone.py` builds `dist/MPH-standalone.html`, the whole app in one file that opens by double click (no server) and still signs in to Supabase. Run it on every release: `python3 tools/standalone.py <path to esbuild>` (`npm i esbuild` anywhere). Settings links to it.

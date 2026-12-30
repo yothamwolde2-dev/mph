@@ -1,7 +1,7 @@
 // MPH study books. Rendered natively (no iframe) so bookmarks, resume and highlights are exact.
-import { esc, icon, uid } from './core.js?v=1.1.4';
-import { catalog, peek, progress, saveProgress } from './content.js?v=1.1.4';
-import { webHost, startHost } from './webrun.js?v=1.1.4';
+import { esc, icon, uid } from './core.js?v=1.2.0';
+import { catalog, peek, progress, saveProgress } from './content.js?v=1.2.0';
+import { webHost, startHost } from './webrun.js?v=1.2.0';
 
 const redraw = () => window.dispatchEvent(new Event('mph:redraw'));
 const toast = (t, undo) => window.dispatchEvent(new CustomEvent('mph:toast', { detail: { text: t, undo } }));
@@ -463,10 +463,10 @@ document.addEventListener('keydown', e => {
 const KIND = { study: 'Study book', web: 'Manual' };
 export function libraryView(uploads) {
   const idx = catalog(redraw);
-  const head = `<div class="phead"><div><span class="eyebrow">Growth</span><h1 class="display" style="margin-top:10px">Library</h1><p class="muted">Your books and manuals. Private to your login, open offline, and every bookmark follows you between Mac and iPhone.</p></div></div>`;
+  const head = `<div class="phead"><div><span class="eyebrow">Study</span><h1 class="display" style="margin-top:10px">Library</h1><p class="muted">Books worth keeping. Reading for your languages arrives here as it is written. Private to your login, open offline, and every bookmark follows you between Mac and iPhone.</p></div></div>`;
   if (!idx) return head + wait();
   if (idx.__error) return head + `<div class="panel"><p class="muted">Sign in online once to unlock your books.</p></div>`;
-  const seriesTiles = (idx.series || []).map(sr => {
+  const seriesTiles = (SHELF_SERIES ? idx.series || [] : []).map(sr => {
     const lv = sr.levels.filter(l => l.book && !l.locked);
     const st = lv.map(l => ({ l, p: progress('book:' + l.book, redraw) || {} }));
     const cur = st.slice().reverse().find(x => x.p.pos) || st[0];
@@ -478,7 +478,7 @@ export function libraryView(uploads) {
       <span class="lb-info"><small>${esc(sr.sub)}</small><span class="meter"><i style="width:${pct}%"></i></span>
       <span class="lb-st"><b>${cur && cur.p.pos ? 'Continue' : 'Start'}</b><span>Level ${cur ? cur.l.n : 1} ${esc(cur ? cur.l.name : '')} · ${pct}%</span></span></span></a>`;
   }).join('');
-  const tiles = idx.books.filter(b => !b.series).map((b, i) => {
+  const tiles = idx.books.filter(b => !b.series && SHELF.includes(b.id)).map((b, i) => {
     const bp = progress('book:' + b.id, redraw) || {};
     const done = Object.keys(bp.done || {}).filter(k => k.startsWith('ch')).length;
     const pct = Math.round(done / b.chapters * 100);
@@ -492,11 +492,15 @@ export function libraryView(uploads) {
   return head + `${seriesTiles ? `<div class="ptitle" style="margin-top:6px"><i class="tick"></i><span class="eyebrow">Courses in five levels</span></div><div class="lb-shelf">${seriesTiles}</div><div class="ptitle" style="margin-top:44px"><i class="tick"></i><span class="eyebrow">Books and manuals</span></div>` : ''}<div class="lb-shelf">${tiles}</div>${uploads || ''}`;
 }
 
+// Since 1.2 MPH is a study app: the shelf shows only the books Yotham keeps. The others stay in the content and can come back here.
+export const SHELF = ['coffee'];
+const SHELF_SERIES = false;
+
 // Home: books with where you left off, most recent first.
 export function homeBooks() {
   const idx = catalog(redraw);
   if (!idx || idx.__error) return `<p class="empty">${idx ? 'Sign in online once to unlock your books.' : 'Opening your books'}</p>`;
-  const rows = idx.books.map(b => ({ b, p: progress('book:' + b.id, redraw) || {} })).sort((x, y) => ((y.p.pos || {}).at || 0) - ((x.p.pos || {}).at || 0));
+  const rows = idx.books.filter(b => SHELF.includes(b.id)).map(b => ({ b, p: progress('book:' + b.id, redraw) || {} })).sort((x, y) => ((y.p.pos || {}).at || 0) - ((x.p.pos || {}).at || 0));
   return `<div class="continue-list">${rows.map(({ b, p }) => {
     const done = Object.keys(p.done || {}).filter(k => k.startsWith('ch')).length; const pct = Math.round(done / b.chapters * 100);
     return `<a class="doc" href="#/book/${b.id}" ${p.pos ? `data-act="bkResumeFrom" data-id="${b.id}"` : ''}><span class="bar"></span><span class="grow" style="min-width:0;flex:1"><span class="kind">${p.pos ? 'Continue' : 'Start'}</span><span class="dtitle" style="display:block">${esc(b.title)}</span></span><span class="faint" style="font-size:11px;white-space:nowrap">${pct}%</span></a>`;

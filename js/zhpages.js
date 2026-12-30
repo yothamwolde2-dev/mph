@@ -1,6 +1,6 @@
 // MPH Chinese: pages, rounds and exercises. See zh.js for the data, the spaced repetition and the writers.
 import { Z, X, data, prog, save, esc, icon, shuffle, DAY, dkey, rateItem, markObjective, logExercise, doneToday, dueList, dueAll, hardList, todaysNew, newDone, newOpen, checkCore, coreStreak,
-  status, isDue, cardKey, TRACKS, speak, voiceNote, playBtns, hz, sentence, tokPop, wslot, wrGet, wrDrop, animate, lockTag, FLOORS, state, levelsFor, pickLevel, redraw, wordsWith, dayToKey, saveBtn, zhVoices, zhVoice, setZhVoice } from './zh.js?v=1.1.4';
+  status, isDue, cardKey, TRACKS, speak, voiceNote, playBtns, hz, sentence, tokPop, wslot, wrGet, wrDrop, animate, lockTag, FLOORS, state, levelsFor, pickLevel, redraw, wordsWith, dayToKey, saveBtn, zhVoices, zhVoice, setZhVoice } from './zh.js?v=1.2.0';
 
 const D = () => data();
 const W = id => X().byId[id];
@@ -408,13 +408,15 @@ const RUN = {
 
   text() {
     const r = Z.run; const x = X().texts[r.id]; const listen = r.mode === 'listen';
-    const lines = x.lines.map((l, i) => `<div class="zh-line ${listen && r.phase === 'play' && i === r.li ? 'now' : ''}">${l.s ? `<b class="zh-spk">${esc(l.s)}</b>` : ''}<div>${sentence(l.seg, x.lv, 'tx-' + i)}${tokPop(l.seg, 'tx-' + i, x.lv)}${r.en[i] ? `<small>${esc(l.p)}</small><p>${esc(l.e)}</p>` : ''}</div><span class="zh-lb">${btn('zhSay', icon('sound', 15), `data-t="${esc(l.h)}" aria-label="Play line"`, 'zh-pb')}${btn('zhEn', 'EN', `data-i="${i}" aria-label="Show translation"`, 'zh-pb t')}${saveBtn(l.h, l.p, l.e, 'HSK ' + x.lv + ', ' + (x.te || x.t))}</span></div>`).join('');
+    // while the questions are open the English stays hidden; it comes back once every question is answered
+    const quiz = r.phase === 'q' && !r.qs.every(q => q.picked !== undefined);
+    const lines = x.lines.map((l, i) => `<div class="zh-line ${listen && r.phase === 'play' && i === r.li ? 'now' : ''}">${l.s ? `<b class="zh-spk">${esc(l.s)}</b>` : ''}<div>${sentence(l.seg, x.lv, 'tx-' + i)}${tokPop(l.seg, 'tx-' + i, x.lv)}${r.en[i] && !quiz ? `<small>${esc(l.p)}</small><p>${esc(l.e)}</p>` : ''}</div><span class="zh-lb">${btn('zhSay', icon('sound', 15), `data-t="${esc(l.h)}" aria-label="Play line"`, 'zh-pb')}${quiz ? '' : btn('zhEn', 'EN', `data-i="${i}" aria-label="Show translation"`, 'zh-pb t')}${saveBtn(l.h, l.p, l.e, 'HSK ' + x.lv + ', ' + (x.te || x.t))}</span></div>`).join('');
     let body = '';
     if (listen && r.phase === 'play') body = `<div class="zh-face"><p class="muted">Line ${r.li + 1} of ${x.lines.length}. The text stays hidden.</p><div class="zh-listen">${btn('zhLine', icon('sound', 34), 'data-d="0"', 'zh-bigplay')}${btn('zhLine', 'Slow', 'data-d="0" data-slow="1"', 'btn sm')}</div>
       <div class="zh-pn">${btn('zhLine', 'Back', 'data-d="-1"', 'btn')}${btn('zhLine', r.li === x.lines.length - 1 ? 'To the questions' : 'Next line', 'data-d="1"', 'btn primary')}</div></div>`;
     else if (r.phase === 'q') {
       const qs = r.qs; const all = qs.every(q => q.picked !== undefined);
-      body = `<section class="panel zh-block"><h3>Questions</h3>${qs.map((q, qi) => `<div class="zh-q"><b>${qi + 1}. ${esc(q.qh)}</b><small class="muted">${esc(q.qe)}</small><div class="zh-opts">${q.opts.map((o, oi) => `<button class="${q.picked === undefined ? '' : oi === q.a ? 'ok' : oi === q.picked ? 'bad' : ''}" data-act="zhTQ" data-q="${qi}" data-o="${oi}" ${q.picked !== undefined ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div></div>`).join('')}
+      body = `<section class="panel zh-block"><h3>Questions</h3>${qs.map((q, qi) => `<div class="zh-q"><b>${qi + 1}. ${esc(q.qh)}</b>${q.picked !== undefined && q.qe ? `<small class="muted">${esc(q.qe)}</small>` : ''}<div class="zh-opts">${q.opts.map((o, oi) => `<button class="${q.picked === undefined ? '' : oi === q.a ? 'ok' : oi === q.picked ? 'bad' : ''}" data-act="zhTQ" data-q="${qi}" data-o="${oi}" ${q.picked !== undefined ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div></div>`).join('')}
         ${all ? `<div class="zh-pn"><span>${qs.filter(q => q.picked === q.a).length} of ${qs.length} right</span>${btn('zhTextDone', listen ? 'Show the text' : 'Finish', '', 'btn primary')}</div>` : ''}</section>`;
       if (!listen) body = `<section class="panel zh-block zh-text">${lines}</section>` + body;
     } else if (r.phase === 'read' || r.phase === 'done') {
@@ -578,6 +580,14 @@ export const ZA = {
   zhText(el) {
     const x = X().texts[el.dataset.id]; const mode = el.dataset.mode;
     const qs = x.q.map(q => { const order = shuffle(q.o.map((o, i) => i)); return { qh: q.qh, qe: q.qe, opts: order.map(i => q.o[i]), a: order.indexOf(q.a) }; });
+    // and up to four questions on what words of the text mean here, with wrong answers from the same level
+    const seen = new Set(); const cand = [];
+    x.lines.forEach(l => l.seg.forEach(t => { if (t.length > 3 && t[3] && t[3] <= x.lv && t[2] && [...t[0]].length >= 2 && !seen.has(t[0])) { seen.add(t[0]); cand.push(t); } }));
+    shuffle(cand).sort((a, b) => b[3] - a[3]).slice(0, 4).forEach(t => {
+      const pool = shuffle((X().byLv[t[3]] || []).filter(w => w.h !== t[0] && w.m && w.m !== t[2])).slice(0, 3).map(w => w.m);
+      if (pool.length < 3) return;
+      const opts = shuffle([t[2], ...pool]); qs.push({ qh: '「' + t[0] + '」是什么意思？', qe: 'What does ' + t[0] + ' (' + t[1] + ') mean in this text?', opts, a: opts.indexOf(t[2]) });
+    });
     startRun({ kind: 'text', id: x.id, mode, phase: mode === 'listen' ? 'play' : 'read', li: 0, en: {}, qs, lv: x.lv });
     if (mode === 'listen') setTimeout(() => speak(x.lines[0].h), 350);
   },

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0, 30 December 2026
+
+* MPH is now a study app. The menu is Today, Learning, Library and Notebook, with Settings at the bottom. Projects, Plan, the mind map and the calendar are gone from the menu; their data stays in the workspace untouched, and old links lead to Today.
+* Today (`js/study.js`): one plan for the day. Chinese first (reviews and five new words), then the other languages, then reading.
+* Notebook (`js/study.js`): Chinese saved sentences with sound, Chinese hard words, hard words of every open German and Afaan Oromo level, and bookmarks and highlights in books.
+* Library shows only the Coffee manual (`SHELF` in book.js). The other books stay in the content and can come back by adding their id.
+* Chinese reading: the English stays hidden while the questions are open and comes back once every question is answered. Each text now has up to four extra questions on the meaning of its words, harder words first.
+
 ## 1.1.4, 14 December 2026
 
 * Afaan Oromo is rebuilt on Yotham's own standard: Foundations (14 days and an exam) and Level 1 (400 words in 80 days of five, 24 grammar points, 80 readings and an exam), both open at the same time. Levels 2 to 4 are shown locked.

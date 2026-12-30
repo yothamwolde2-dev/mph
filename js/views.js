@@ -1,28 +1,27 @@
 // MPH views. Each returns markup; app.js wires the actions.
-import { esc, icon, today, addDays, relDay, fmtShort, fmtLong, isoWeek, weekKey, weekStart, weekRange, ago, kb, greeting, walk, pathTo, progress, areaProgress, statusCounts, leaves } from './core.js?v=1.1.4';
-import { store, WIDGETS, CONFIG } from './store.js?v=1.1.4';
-import { homeLearning } from './lang.js?v=1.1.4';
-import { homeBooks } from './book.js?v=1.1.4';
-import { N } from './notify.js?v=1.1.4';
-import { HW, openToday, nodeInPlan, upcoming } from './plan.js?v=1.1.4';
-import { mindmapCard } from './mindmap.js?v=1.1.4';
+import { esc, icon, today, addDays, relDay, fmtShort, fmtLong, isoWeek, weekKey, weekStart, weekRange, ago, kb, greeting, walk, pathTo, progress, areaProgress, statusCounts, leaves } from './core.js?v=1.2.0';
+import { store, WIDGETS, CONFIG } from './store.js?v=1.2.0';
+import { homeLearning } from './lang.js?v=1.2.0';
+import { homeBooks } from './book.js?v=1.2.0';
+import { N } from './notify.js?v=1.2.0';
+import { HW, openToday, nodeInPlan, upcoming } from './plan.js?v=1.2.0';
+import { mindmapCard } from './mindmap.js?v=1.2.0';
 
 // The MPH wordmark: heavy letters with the green square.
 export const logo = (cls = 'wm') => `<span class="${cls}"><b>MPH</b><i></i></span>`;
 
+// Since 1.2 MPH is a study app: Today, Learning, Library, Notebook. Projects, Plan, the mind map and the calendar are
+// gone from the menu (Yotham uses other apps for them); their data stays in the workspace untouched.
 export const NAV = [
-  { group: 'Work', items: [
-    { id: 'home', label: 'Home', ico: 'home' },
-    { id: 'projects', label: 'Projects', ico: 'projects' },
-    { id: 'plan', label: 'Plan', ico: 'week' }
-  ] },
-  { group: 'Growth', items: [
+  { group: 'Study', items: [
+    { id: 'today', label: 'Today', ico: 'home' },
     { id: 'learning', label: 'Learning', ico: 'learning' },
-    { id: 'library', label: 'Library', ico: 'library' }
+    { id: 'library', label: 'Library', ico: 'library' },
+    { id: 'notebook', label: 'Notebook', ico: 'bookmark' }
   ] }
 ];
-export const TABS = ['home', 'projects', 'plan', 'learning', 'library'];
-const LABEL = { lang: 'Learning', book: 'Library', series: 'Library', home: 'Home', projects: 'Projects', plan: 'Plan', learning: 'Learning', library: 'Library', settings: 'Settings', read: 'Reader' };
+export const TABS = ['today', 'learning', 'library', 'notebook'];
+const LABEL = { lang: 'Learning', book: 'Library', series: 'Library', today: 'Today', notebook: 'Notebook', home: 'Home', projects: 'Projects', plan: 'Plan', learning: 'Learning', library: 'Library', settings: 'Settings', read: 'Reader' };
 
 const S = () => store.state;
 const stOf = key => S().statuses.find(s => s.key === key) || S().statuses[0];
@@ -301,14 +300,14 @@ export function syncLabel() {
 export function shell(route, inner) {
   const st = S(); const r0 = route.split('/')[0]; const r = r0 === 'lang' ? 'learning' : (r0 === 'book' || r0 === 'series') ? 'library' : r0;
   const { cls: syncCls, txt: syncTxt } = syncLabel();
-  const counts = { plan: openToday() };
+  const counts = {};
   return `<div class="shell">
-    <aside class="side"><a class="brand" href="#/home" aria-label="MPH Home">${logo()}<span>My Personal Hub</span></a>
+    <aside class="side"><a class="brand" href="#/today" aria-label="MPH Today">${logo()}<span>My Personal Hub</span></a>
       ${NAV.map(g => `<div class="navgroup"><span class="eyebrow">${g.group}</span>${g.items.map(it => `<a class="navlink ${r === it.id || (r === 'read' && false) ? 'on' : ''}" href="#/${it.id}">${icon(it.ico)}${it.label}${counts[it.id] ? `<span class="count">${counts[it.id]}</span>` : ''}</a>`).join('')}</div>`).join('')}
       <div class="side-foot"><a class="navlink ${r === 'settings' ? 'on' : ''}" href="#/settings" style="padding-left:0">${icon('settings')}Settings</a><span class="sync ${syncCls}"><i></i>${syncTxt}</span></div>
     </aside>
     <div class="main">
-      <div class="topbar">${r0 && r0 !== 'home' ? `<button class="topback" data-act="goBack" aria-label="Go back" title="Back to the previous screen">${icon('left', 16)}<span>Back</span></button>` : ''}<a class="mbrand" href="#/home" aria-label="MPH Home">${logo()}</a><span class="crumb">${esc(LABEL[r] || '')}</span><span class="sp"></span>
+      <div class="topbar">${r0 && !['today', 'learning', 'library', 'notebook', 'settings'].includes(r0) ? `<button class="topback" data-act="goBack" aria-label="Go back" title="Back to the previous screen">${icon('left', 16)}<span>Back</span></button>` : ''}<a class="mbrand" href="#/today" aria-label="MPH Today">${logo()}</a><span class="crumb">${esc(LABEL[r] || '')}</span><span class="sp"></span>
         <button class="iconbtn" data-act="undo" ${store.past.length ? '' : 'disabled'} aria-label="Undo" title="Undo (Cmd Z)">${icon('undo', 17)}</button>
         <button class="iconbtn" data-act="redo" ${store.future.length ? '' : 'disabled'} aria-label="Redo" title="Redo (Cmd Shift Z)">${icon('redo', 17)}</button>
         <a class="iconbtn mobile-only" href="#/settings" aria-label="Settings">${icon('settings', 17)}</a>

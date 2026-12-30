@@ -1,8 +1,8 @@
 // MPH Languages: Chinese (own app in zh.js), German (A1), Afaan Oromo (Foundations and Level 1).
 // Each language says in the catalog how its screens are labelled (ui) and which device voice reads it (voice).
 // Flashcards with spaced repetition, dialogs with audio, listening drills, grammar, words.
-import { esc, icon } from './core.js?v=1.1.4';
-import { catalog, peek, progress, saveProgress } from './content.js?v=1.1.4';
+import { esc, icon } from './core.js?v=1.2.0';
+import { catalog, peek, progress, saveProgress } from './content.js?v=1.2.0';
 
 const redraw = () => window.dispatchEvent(new Event('mph:redraw'));
 const toast = (t, undo) => window.dispatchEvent(new CustomEvent('mph:toast', { detail: { text: t, undo } }));
@@ -141,7 +141,7 @@ export function learningHub(extra) {
       <span><b class="display">${esc(l.name)}</b><small>${esc(sub)}${l.locked ? '' : esc(sub2)}</small></span>
       <span class="lx-meta">${l.locked ? icon('lock', 15) : esc(meta)}</span></a>`;
   }).join('');
-  return `<div class="phead"><div><span class="eyebrow">Growth</span><h1 class="display" style="margin-top:10px">Learning</h1><p class="muted">Languages, subjects and courses. Everything opens instantly and works offline. Books live in the Library.</p></div></div>
+  return `<div class="phead"><div><span class="eyebrow">Study</span><h1 class="display" style="margin-top:10px">Learning</h1><p class="muted">Your languages. Everything opens instantly and works offline. Reading lives in the Library, saved sentences and hard words in the Notebook.</p></div></div>
     <section class="lx-sec"><div class="ptitle"><i class="tick"></i><span class="eyebrow">Languages</span></div><div class="lx-tiles">${langs}</div></section>
 ${extra || ''}`;
 }
@@ -716,3 +716,19 @@ export function homeLearning() {
   });
   return `<div class="docs">${tiles.join('')}</div>`;
 }
+
+// NOTEBOOK (since 1.2): hard words and open mistakes of every open level, for the Notebook page.
+export function langNotebook() {
+  const idx = catalog(redraw); if (!idx || idx.__error) return [];
+  const out = [];
+  idx.languages.filter(l => !l.locked && !l.course).forEach(l => {
+    const p = prog(l.id); if (!p) return;
+    (l.levels || []).filter(v => !v.locked && v.file).forEach(v => {
+      const d = peek(v.file, v.v, redraw); if (!d || d.__error) return;
+      const hw = hardWords(d, p), mis = openMistakes(d, p);
+      out.push({ lang: l, level: v, hard: hw.slice(0, 24).map(h => ({ h: h.w.h, m: h.w.m, ex: h.w.ex && h.w.ex.h, exe: h.w.ex && h.w.ex.e, n: h.lapse + h.hard })), nHard: hw.length, nMis: mis.length, streak: streak(p) });
+    });
+  });
+  return out;
+}
+export const langStreak = id => { const p = prog(id); return p ? streak(p) : 0; };

@@ -1,16 +1,17 @@
 // MPH app: routing, rendering, actions, upload and the HTML reader.
-import { esc, icon, uid, today, locate, mkNode, kb, clone } from './core.js?v=1.1.4';
-import { MA, MC, mmAfter } from './mindmap.js?v=1.1.4';
-import { zhView, zhAfter } from './zh.js?v=1.1.4';
-import { ZA } from './zhpages.js?v=1.1.4';
-import { store, sb, onChange, mutate, touch, undo, redo, startSession, endSession, importPortfolio, uploadDoc, readDoc, readDocState, saveDocState, CONFIG, snapshot, listSnapshots, readSnapshot } from './store.js?v=1.1.4';
-import * as V from './views.js?v=1.1.4';
-import { R, RA, RC, mountReader, leaveReader, refresh as refreshReader, syncHl } from './reader.js?v=1.1.4';
-import { LA, LC, learningHub, langView, stopSpeech } from './lang.js?v=1.1.4';
-import { bookView, afterRender as bookAfter, BA, BC, bookUndo, libraryView, seriesView } from './book.js?v=1.1.4';
-import { warmContent } from './content.js?v=1.1.4';
-import { planView, PA, PC, taskMenu, addTaskMenu, reminderModal } from './plan.js?v=1.1.4';
-import { startNotify, pushOn, pushOff, pushTest, checkPush } from './notify.js?v=1.1.4';
+import { esc, icon, uid, today, locate, mkNode, kb, clone } from './core.js?v=1.2.0';
+import { MA, MC, mmAfter } from './mindmap.js?v=1.2.0';
+import { todayView, notebookView } from './study.js?v=1.2.0';
+import { zhView, zhAfter } from './zh.js?v=1.2.0';
+import { ZA } from './zhpages.js?v=1.2.0';
+import { store, sb, onChange, mutate, touch, undo, redo, startSession, endSession, importPortfolio, uploadDoc, readDoc, readDocState, saveDocState, CONFIG, snapshot, listSnapshots, readSnapshot } from './store.js?v=1.2.0';
+import * as V from './views.js?v=1.2.0';
+import { R, RA, RC, mountReader, leaveReader, refresh as refreshReader, syncHl } from './reader.js?v=1.2.0';
+import { LA, LC, learningHub, langView, stopSpeech } from './lang.js?v=1.2.0';
+import { bookView, afterRender as bookAfter, BA, BC, bookUndo, libraryView, seriesView } from './book.js?v=1.2.0';
+import { warmContent } from './content.js?v=1.2.0';
+import { planView, PA, PC, taskMenu, addTaskMenu, reminderModal } from './plan.js?v=1.2.0';
+import { startNotify, pushOn, pushOff, pushTest, checkPush } from './notify.js?v=1.2.0';
 
 const $app = document.getElementById('app');
 const $layer = document.getElementById('layer');
@@ -24,7 +25,7 @@ function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } c
 function keep(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
 let lastRoute = null, lastHTML = '';
-const route = () => (location.hash.replace(/^#\/?/, '') || 'home');
+const route = () => (location.hash.replace(/^#\/?/, '') || 'today');
 
 // RENDER
 function render() {
@@ -35,11 +36,12 @@ function render() {
   if (r.startsWith('read/')) { const id = r.slice(5); const same = R.id === id && document.querySelector('.reader'); mountReader(id, V.shell('read', ''), $app); if (same) syncHl(); renderLayer(); return; }
   leaveReader();
   const base = r.split('/')[0];
-  if (base === 'tasks' || base === 'week') { location.replace('#/plan'); return; }
+  // study app since 1.2: the old work screens lead to Today
+  if (['tasks', 'week', 'home', 'projects', 'plan'].includes(base)) { location.replace('#/today'); return; }
   const inner = base === 'projects' ? V.projects(ui) : base === 'plan' ? planView()
     : base === 'learning' ? learningHub() : base === 'lang' ? (r.split('/')[1] === 'zh' ? zhView(r.split('/').slice(2)) : langView(r.split('/').slice(1))) : base === 'book' ? bookView(r.split('/').slice(1)) : base === 'series' ? seriesView(r.split('/').slice(1))
-    : base === 'library' ? libraryView(store.state.docs.length ? V.shelf('library', ui, true) : '') : base === 'settings' ? V.settings(ui) : V.home(ui);
-  const inner2 = base === 'home' ? installBanner() + inner : inner;
+    : base === 'library' ? libraryView(store.state.docs.length ? V.shelf('library', ui, true) : '') : base === 'settings' ? V.settings(ui) : base === 'notebook' ? notebookView() : todayView();
+  const inner2 = base === 'today' ? installBanner() + inner : inner;
   const a = document.activeElement; const fk = a && a.dataset ? a.dataset.k : null;
   const sy = window.scrollY;
   // Redraw only when something changed: a sync that brings nothing new leaves the screen (and any writing in progress) untouched.
@@ -75,10 +77,10 @@ window.addEventListener('mph:sync', () => { const el = document.querySelector('.
 // Back from a book returns to where the book was opened (Library, a course page, Home).
 const bookOf = h => { const m = /#\/book\/([^/]+)/.exec(h || ''); return m ? m[1] : null; };
 // Back: the screen you came from (not undo). Within MPH it is the browser history; opened fresh, it climbs to the parent screen.
-const NAVSTACK = [location.hash || '#/home'];
+const NAVSTACK = [location.hash || '#/today'];
 function parentOf(h) {
   const parts = h.replace(/^#\/?/, '').split('/').filter(Boolean);
-  if (parts.length <= 1) return '#/home';
+  if (parts.length <= 1) return '#/today';
   if (parts[0] === 'lang') return parts.length > 3 ? '#/' + parts.slice(0, parts.length - 1).join('/') : '#/learning';
   if (parts[0] === 'book' || parts[0] === 'series' || parts[0] === 'read') return '#/library';
   return '#/' + parts.slice(0, -1).join('/');
@@ -87,7 +89,7 @@ window.addEventListener('hashchange', e => {
   const to = bookOf(location.hash), from = e.oldURL ? '#' + (e.oldURL.split('#')[1] || '') : '';
   if (to && bookOf(from) !== to) { window.MPH_FROM = window.MPH_FROM || {}; window.MPH_FROM[to] = from && from !== '#' ? from : ''; }
   window.MPH_LAST = from;
-  const h = location.hash || '#/home'; if (NAVSTACK[NAVSTACK.length - 2] === h) NAVSTACK.pop(); else if (NAVSTACK[NAVSTACK.length - 1] !== h) NAVSTACK.push(h);
+  const h = location.hash || '#/today'; if (NAVSTACK[NAVSTACK.length - 2] === h) NAVSTACK.pop(); else if (NAVSTACK[NAVSTACK.length - 1] !== h) NAVSTACK.push(h);
   ui.menu = null; ui.drawer = null; window.scrollTo(0, 0); render();
 });
 window.addEventListener('mph:redraw', () => queueRender());
@@ -213,7 +215,7 @@ const A = {
   async pushOff() { await pushOff(); render(); },
   pushTest() { pushTest(); },
   notifyBrief() { mutate(s => { s.notify = Object.assign({ morning: '08:30', brief: true }, s.notify); s.notify.brief = !s.notify.brief; }); },
-  goBack() { if (NAVSTACK.length > 1) history.back(); else location.hash = parentOf(location.hash || '#/home'); },
+  goBack() { if (NAVSTACK.length > 1) history.back(); else location.hash = parentOf(location.hash || '#/today'); },
   async importPortfolio() { const n = await importPortfolio(); toast(n ? `Brought in ${n} topics from your Work Portfolio` : 'Everything from your Work Portfolio is already here'); },
   exportBackup() {
     // Everything: the workspace plus reading and course progress kept on this device.

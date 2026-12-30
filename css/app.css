@@ -1644,3 +1644,24 @@ button.zh-check{cursor:pointer}
 .zh-print{display:grid;place-items:center;width:200px;height:200px;border-radius:18px;background:rgba(127,127,127,.06);font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;font-size:150px;font-weight:400;line-height:1}
 .zh-forms{flex-wrap:nowrap}
 }
+
+/* ==== 1.2 STUDY APP: Today and Notebook ==== */
+@layer glass{
+.st-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin:6px 0 34px}
+.st-card{position:relative;display:flex;flex-direction:column;gap:10px;min-height:190px;padding:28px;border-radius:28px;background:var(--panel);border:1px solid var(--edge,transparent);text-decoration:none;color:inherit}
+[data-theme="light"] .st-card{-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--shadow)}
+.st-card b.display{font-size:clamp(26px,3vw,38px);line-height:1.05;letter-spacing:-.03em;text-transform:none}
+.st-card small{color:var(--ink-3);font-size:inherit;line-height:1.5;max-width:46ch}
+.st-card.dark{background:#0B0D10;color:#fff}
+.st-card.dark small,.st-card.dark .eyebrow{color:rgba(255,255,255,.62)}
+.st-go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;background:rgba(127,127,127,.14);font-weight:700}
+.st-card.dark .st-go{background:var(--green);color:#fff}
+.nb-list{display:flex;flex-direction:column;gap:10px}
+.nb-row{display:flex;gap:16px;align-items:flex-start;padding:18px 20px;border-radius:22px;background:var(--panel);border:1px solid var(--edge,transparent)}
+[data-theme="light"] .nb-row{-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--shadow)}
+.nb-row>div{flex:1;min-width:0}.nb-row small{display:block;color:var(--ink-2);margin-top:4px;font-size:inherit}.nb-row p{margin:4px 0;color:var(--ink-3)}
+.nb-words{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.nb-w{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:18px;background:rgba(127,127,127,.08);text-decoration:none;color:inherit}
+.nb-w small{color:var(--ink-2);font-size:12.5px}.nb-w span{color:var(--ink-3)}
+@media (max-width:860px){.st-grid{grid-template-columns:1fr}.st-card{min-height:0;padding:22px}}
+}
