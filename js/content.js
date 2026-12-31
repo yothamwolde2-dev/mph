@@ -62,7 +62,7 @@ export async function warmContent() {
   try {
     const idx = await unlock('index', CONFIG.version); ready.set('index@' + CONFIG.version, idx);
     const files = [];
-    idx.languages.forEach(l => { if (l.core) files.push([l.core, l.coreV]); if (l.strokes) files.push([l.strokes, l.strokesV]); }); idx.languages.forEach(l => (l.levels || []).forEach(v => { if (v.file) files.push([v.file, v.v]); if (v.audio) files.push([v.audio, v.audioV || 1]); }));
+    idx.languages.forEach(l => { if (l.core) files.push([l.core, l.coreV]); if (l.mine) files.push([l.mine, l.mineV]); if (l.strokes) files.push([l.strokes, l.strokesV]); }); idx.languages.forEach(l => (l.levels || []).forEach(v => { if (v.file) files.push([v.file, v.v]); if (v.audio) files.push([v.audio, v.audioV || 1]); }));
     idx.books.forEach(b => files.push([b.file, b.v]));
     for (const [f, v] of files) { try { ready.set(f + '@' + v, await unlock(f, v)); } catch (e) {} }
   } catch (e) {}

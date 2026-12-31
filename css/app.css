@@ -1665,3 +1665,17 @@ button.zh-check{cursor:pointer}
 .nb-w small{color:var(--ink-2);font-size:12.5px}.nb-w span{color:var(--ink-3)}
 @media (max-width:860px){.st-grid{grid-template-columns:1fr}.st-card{min-height:0;padding:22px}}
 }
+
+/* 小云练习, Practice with Xiao Yun (1.3) */
+.zh-topic .zh-hz{align-items:flex-start;margin-bottom:6px}
+.zh-mrow .zh-note{display:block;color:var(--ink-3);margin-top:4px}
+.zh-alike{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.zh-alw{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 16px;border-radius:20px;background:rgba(127,127,127,.07);text-align:center;color:inherit}
+.zh-alw small{color:var(--ink-3);font-size:inherit;line-height:1.5}
+.zh-alw .zh-lead{margin:4px 0 0}
+.zh-alw.opt{cursor:pointer;border:0}
+.zh-alw.opt:hover:not([disabled]){background:rgba(127,127,127,.13)}
+.zh-alw.right{box-shadow:inset 0 0 0 2px var(--green,#39B44A)}
+.zh-alw.wrong{box-shadow:inset 0 0 0 2px rgba(127,127,127,.5);opacity:.7}
+.zh-lead.big{font-size:clamp(26px,4vw,38px);font-weight:700;letter-spacing:-.02em}
+.zh-floor.xy .zh-fh b{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;font-weight:600}

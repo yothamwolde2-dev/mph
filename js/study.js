@@ -1,11 +1,11 @@
 // MPH study pages (since 1.2): Today, one plan across the languages and the Library, and the Notebook,
 // everything saved and everything hard in one place.
-import { esc, icon } from './core.js?v=1.2.0';
-import { store } from './store.js?v=1.2.0';
-import { catalog, progress } from './content.js?v=1.2.0';
-import { homeLearning, langNotebook, langStreak } from './lang.js?v=1.2.0';
-import { homeBooks, SHELF } from './book.js?v=1.2.0';
-import { data as zhData, prog as zhProg, dueAll, newDone, coreStreak, hardList, X, playBtns } from './zh.js?v=1.2.0';
+import { esc, icon } from './core.js?v=1.3.0';
+import { store } from './store.js?v=1.3.0';
+import { catalog, progress } from './content.js?v=1.3.0';
+import { homeLearning, langNotebook, langStreak } from './lang.js?v=1.3.0';
+import { homeBooks, SHELF } from './book.js?v=1.3.0';
+import { data as zhData, prog as zhProg, dueAll, newDone, coreStreak, hardList, X, playBtns, mine, PRACTICE } from './zh.js?v=1.3.0';
 
 const redraw = () => window.dispatchEvent(new Event('mph:redraw'));
 const head = (eb, t, sub) => `<div class="phead"><div><span class="eyebrow">${eb}</span><h1 class="display" style="margin-top:10px">${t}</h1>${sub ? `<p class="muted">${sub}</p>` : ''}</div></div>`;
@@ -41,6 +41,8 @@ export function notebookView() {
   const saved = zp ? zp.saved.slice().sort((a, b) => (b.at || 0) - (a.at || 0)) : [];
   const zhHard = zp && X() ? hardList().map(x => X().byId[x.id] || null).filter(Boolean) : [];
   const zhUniq = [...new Map(zhHard.map(w => [w.h, w])).values()];
+  const zm = mine(); const xyHard = zm && !zm.__error ? zm.topics.flatMap(t => t.hard.map(w => Object.assign({ t }, w))) : [];
+  const xy = xyHard.length ? `<div class="nb-words">${xyHard.map(w => `<a class="nb-w" href="#/lang/zh/topic/${w.t.id}"><b class="zh-big2">${esc(w.h)}</b><small>${esc(w.p)}</small><span>${esc(w.m)}</span></a>`).join('')}</div>` : '';
   const langs = langNotebook();
   const idx = catalog(redraw);
   const books = idx && !idx.__error ? idx.books.filter(b => SHELF.includes(b.id)).map(b => ({ b, p: progress('book:' + b.id, redraw) || {} })) : [];
@@ -57,6 +59,7 @@ export function notebookView() {
   return `${head('Study', 'Notebook', 'Everything you kept and everything that is still hard, from your lessons and your books.')}
     ${sec('Chinese · saved sentences', sv, saved.length ? `<a class="more" href="#/lang/zh/saved">Open</a>` : '')}
     ${sec('Chinese · hard words', zh, zhUniq.length ? `<a class="more" href="#/lang/zh/hard">Practise</a>` : '')}
+    ${xy ? sec(`Chinese · ${esc(PRACTICE.zh)} · hard words`, xy, `<a class="more" href="#/lang/zh/practice">Practise</a>`) : ''}
     ${other}
     ${bk ? sec('Bookmarks and highlights in your books', `<div class="continue-list">${bk}</div>`) : ''}`;
 }

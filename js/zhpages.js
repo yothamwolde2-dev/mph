@@ -1,6 +1,6 @@
 // MPH Chinese: pages, rounds and exercises. See zh.js for the data, the spaced repetition and the writers.
 import { Z, X, data, prog, save, esc, icon, shuffle, DAY, dkey, rateItem, markObjective, logExercise, doneToday, dueList, dueAll, hardList, todaysNew, newDone, newOpen, checkCore, coreStreak,
-  status, isDue, cardKey, TRACKS, speak, voiceNote, playBtns, hz, sentence, tokPop, wslot, wrGet, wrDrop, animate, lockTag, FLOORS, state, levelsFor, pickLevel, redraw, wordsWith, dayToKey, saveBtn, zhVoices, zhVoice, setZhVoice } from './zh.js?v=1.2.0';
+  status, isDue, cardKey, TRACKS, speak, voiceNote, playBtns, hz, sentence, tokPop, wslot, wrGet, wrDrop, animate, lockTag, FLOORS, PRACTICE, mine, state, levelsFor, pickLevel, redraw, wordsWith, dayToKey, saveBtn, zhVoices, zhVoice, setZhVoice } from './zh.js?v=1.3.0';
 
 const D = () => data();
 const W = id => X().byId[id];
@@ -116,8 +116,8 @@ export const ZP = {
   },
 
   building() {
-    return `${title('The building', 'One floor per level. Radicals are the foundation, HSK 4 is the top floor. Locked rooms open later.')}
-      <div class="zh-floors">${FLOORS.map(f => `<section class="zh-floor ${f.id === 'rad' ? 'base' : ''}"><div class="zh-fh"><b class="display">${f.name}</b><small>${f.sub}</small></div>
+    return `${title('The building', 'One floor per level, with our practice at the top. Radicals are the foundation. Locked rooms open later.')}
+      <div class="zh-floors">${FLOORS.map(f => `<section class="zh-floor ${f.id === 'rad' ? 'base' : f.practice ? 'xy' : ''}"><div class="zh-fh"><b class="display">${f.name}</b><small>${f.sub}</small></div>
         <div class="zh-rooms">${f.sections.map(([id, n, st]) => st === 'locked' ? `<span class="zh-room locked">${icon('lock', 14)}<b>${n}</b><small>Locked</small></span>`
           : `<button class="zh-room ${st}" data-act="zhGo" data-h="#/lang/zh/${id}" data-sec="${id}" data-lv="${f.id}"><b>${n}</b><small>${st === 'main' ? 'Main focus' : st === 'optional' ? 'Optional practice' : 'Open'}</small></button>`).join('')}</div></section>`).join('')}</div>`;
   },
@@ -260,9 +260,44 @@ export const ZP = {
       ${list.length ? `<div class="zh-list">${list.map(x => `<div class="zh-saved"><div><p class="zh-blank">${esc(x.h)}</p><small>${esc(x.p)}</small><p>${esc(x.e)}</p>${x.f ? `<span class="muted">${esc(x.f)}</span>` : ''}</div><span class="zh-acts">${playBtns(x.h)}${saveBtn(x.h, x.p, x.e, x.f)}</span></div>`).join('')}</div>` : '<p class="muted">Nothing saved yet.</p>'}`;
   },
 
-  progress() { return progressPage(); }
+  progress() { return progressPage(); },
+  // 小云练习, Practice with Xiao Yun (since 1.3): topics from our conversation practice, then Similar words
+  practice() {
+    const m = mine(); if (!m) return `<div class="lx-wait">${icon('learning', 22)}<span>Opening your practice words</span></div>`;
+    if (m.__error) return `<p class="muted">Your practice words could not be opened on this device. Check your connection, then reopen.</p>`;
+    const n = t => t.phrase.length + t.hard.length + t.mistake.length;
+    const cnt = t => [[t.phrase.length, 'phrase', 'phrases'], [t.hard.length, 'hard word', 'hard words'], [t.mistake.length, 'mistake', 'mistakes']].filter(x => x[0]).map(x => `${x[0]} ${x[0] === 1 ? x[1] : x[2]}`).join(', ') || 'Nothing yet';
+    const pairs = m.similar.length;
+    return `${xyHead('Topics from our practice. Each one keeps its phrases, hard words and mistakes, so we can bring them back the next time we talk about it.')}
+      <div class="zh-exs">${m.topics.map(t => `<a class="zh-ex big link zh-topic" href="#/lang/zh/topic/${t.id}">${hz(t.zh, t.p, 'md')}<b>${esc(t.name)}</b><small>${cnt(t)}</small>${icon('chev', 16)}</a>`).join('')}
+        <a class="zh-ex big link zh-topic alike" href="#/lang/zh/similar">${hz('近音词', 'jìnyīn cí', 'md')}<b>Similar words</b><small>${pairs} ${pairs === 1 ? 'pair' : 'pairs'} that sound alike</small>${icon('chev', 16)}</a></div>`;
+  },
+
+  topic(parts) {
+    const m = mine(); if (!m || m.__error) return ZP.practice();
+    const t = m.topics.find(x => x.id === parts[0]); if (!t) return ZP.practice();
+    const all = [...t.hard, ...t.mistake, ...t.phrase];
+    const sec = (name, list, empty) => `<section class="panel zh-block"><div class="zh-bh"><h3>${name}</h3><span class="zh-pill soft">${list.length}</span></div>
+      ${list.length ? `<div class="zh-list">${list.map(mineRow).join('')}</div>` : `<p class="muted">${empty}</p>`}</section>`;
+    return `<div class="zh-crumb"><a href="#/lang/zh/practice">${esc(PRACTICE.zh)} ${esc(PRACTICE.p)}</a></div>
+      <div class="zh-hero"><div class="zh-hero-c">${hz(t.zh, t.p, 'xl')}</div><div><span class="eyebrow">${esc(PRACTICE.en)}</span><h2 class="display">${esc(t.name)}</h2>
+        ${all.length ? btn('zhMine', 'Practise ' + all.length, `data-topic="${t.id}"`, 'btn primary') : ''}</div></div>
+      ${sec('Hard words', t.hard, 'Words that are hard for you in our talks about this topic come here.')}
+      ${sec('Mistakes', t.mistake, 'Sentences you said wrongly come here, written the right way.')}
+      ${sec('Phrases', t.phrase, 'Phrases for this topic come here as we practise them.')}`;
+  },
+
+  similar() {
+    const m = mine(); if (!m || m.__error) return ZP.practice();
+    return `<div class="zh-crumb"><a href="#/lang/zh/practice">${esc(PRACTICE.zh)} ${esc(PRACTICE.p)}</a></div>
+      ${title('Similar words', 'Words that sound alike. Listen to the tones, then test your ear.')}
+      ${m.similar.length ? `<div class="zh-pn">${btn('zhAlike', 'Test my ear', '', 'btn primary')}</div>` : ''}
+      ${m.similar.map(g => `<section class="panel zh-block"><div class="zh-alike">${g.words.map(w => `<div class="zh-alw">${hz(w.h, w.p, 'xl')}<p class="zh-lead">${esc(w.m)}</p>${w.n ? `<small>${esc(w.n)}</small>` : ''}${playBtns(w.h, true)}${w.lv ? `<span class="eyebrow">HSK ${w.lv}</span>` : ''}</div>`).join('')}</div></section>`).join('') || '<p class="muted">No pairs yet.</p>'}`;
+  },
 };
 
+const xyHead = sub => `<div class="zh-title"><span class="eyebrow">${esc(PRACTICE.en)}</span>${hz(PRACTICE.zh, PRACTICE.p, 'lg')}${sub ? `<p class="muted">${sub}</p>` : ''}</div>`;
+const mineRow = w => `<div class="zh-li zh-mrow">${hz(w.h, w.p, 'md')}<span>${esc(w.m)}${w.n ? `<small class="zh-note">${esc(w.n)}</small>` : ''}</span>${w.lv ? `<small>HSK ${w.lv}</small>` : ''}${playBtns(w.h)}</div>`;
 function wordChip(id, t) { const w = W(id); if (!w) return ''; const k = card(prog(), t, id); return `<a class="zh-chip-w st-${status(k)}" href="#/lang/zh/word/${encodeURIComponent(id)}"><b>${esc(w.h)}</b><small>${esc(w.p)}</small></a>`; }
 function charBreak(c) {
   const ci = C(c);
@@ -334,6 +369,26 @@ const rateBar = (sug) => `<div class="zh-rate">${[['r', 'Red', 'Wrong'], ['y', '
 const runHead = (t, i, n, sub) => `<div class="zh-runh"><button class="iconbtn" data-act="zhQuit" aria-label="Close">${icon('x', 18)}</button><div><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</div><span class="zh-count">${Math.min(i + 1, n)} of ${n}</span></div><div class="zh-bar"><i style="width:${Math.round(i / n * 100)}%"></i></div>`;
 
 const RUN = {
+  // practice words: the meaning first, say it in Chinese, then reveal; Again puts it back at the end of the round
+  mine() {
+    const r = Z.run;
+    if (r.i >= r.items.length) return `${runHead(r.title, r.items.length - 1, r.items.length)}<div class="zh-face"><h3 class="display">Round done</h3><p class="muted">${r.first} of ${r.n} right the first time.</p><div class="zh-pn">${btn('zhQuit', 'Done', '', 'btn primary')}</div></div>`;
+    const w = r.items[r.i];
+    const front = `<div class="zh-front"><span class="eyebrow">Say it in Chinese</span><p class="zh-lead big">${esc(w.m)}</p></div>`;
+    const back = `<div class="zh-back">${hz(w.h, w.p, w.h.length > 4 ? 'lg' : 'xxl')}<p class="zh-lead">${esc(w.m)}</p>${w.n ? `<p class="muted">${esc(w.n)}</p>` : ''}${playBtns(w.h, true)}</div>`;
+    return runHead(r.title, r.i, r.items.length, esc(PRACTICE.en)) + voiceNote() + `<div class="zh-face">${r.show ? back : front}${r.show
+      ? `<div class="zh-pn">${btn('zhMineRate', 'Again later', 'data-ok="0"', 'btn')}${btn('zhMineRate', 'I knew it', 'data-ok="1"', 'btn primary')}</div>`
+      : `<div class="zh-pn">${btn('zhMineShow', 'Reveal', '', 'btn primary')}</div>`}</div>`;
+  },
+  // similar words: hear one, pick which it was
+  alike() {
+    const r = Z.run;
+    if (r.i >= r.items.length) return `${runHead('Test my ear', r.items.length - 1, r.items.length)}<div class="zh-face"><h3 class="display">${r.ok} of ${r.items.length} right</h3><p class="muted">Listen to the pairs again any time on Similar words.</p><div class="zh-pn">${btn('zhQuit', 'Done', '', 'btn primary')}</div></div>`;
+    const q = r.items[r.i];
+    return runHead('Test my ear', r.i, r.items.length, 'Which word did you hear?') + voiceNote() + `<div class="zh-face"><div class="zh-listen">${btn('zhSay', icon('sound', 34), `data-t="${esc(q.w.h)}" aria-label="Play"`, 'zh-bigplay')}${btn('zhSay', 'Slow', `data-t="${esc(q.w.h)}" data-slow="1"`, 'btn sm')}</div>
+      <div class="zh-alike">${q.opts.map((o, k) => `<button class="zh-alw opt ${q.got == null ? '' : o === q.w ? 'right' : q.got === k ? 'wrong' : ''}" data-act="zhAlikePick" data-k="${k}" ${q.got == null ? '' : 'disabled'}>${hz(o.h, o.p, 'lg')}${q.got == null ? '' : `<small>${esc(o.m)}</small>`}</button>`).join('')}</div>
+      ${q.got == null ? '' : `<div class="zh-pn">${btn('zhAlikeNext', 'Next', '', 'btn primary')}</div>`}</div>`;
+  },
   cards() {
     const r = Z.run; if (r.i >= r.items.length) return summary();
     const it = r.items[r.i]; const t = it.t; const w = t === 'w' ? null : W(it.id); const c = t === 'w' ? it.id.slice(2) : null; const ci = c && C(c);
@@ -497,6 +552,26 @@ export const ZA = {
   zhQuit() { const r = Z.run; if (r && r.kind === 'cards' && r.res.length && !r.logged) { r.logged = true; r.onEnd && r.onEnd(); } Z.run = null; Z.tok = null; wrDrop('wc-'); wrDrop('wl-'); checkCore(); redraw(); window.scrollTo(0, 0); },
   zhAgain() { const f = Z.run.again; Z.run = null; f(); },
   zhAnim(el) { animate(el.dataset.k); },
+  zhMine(el) {
+    const m = mine(); const t = m && m.topics.find(x => x.id === el.dataset.topic); if (!t) return;
+    const items = shuffle([...t.hard, ...t.mistake, ...t.phrase]);
+    startRun({ kind: 'mine', items, n: items.length, first: 0, seen: {}, show: false, title: t.name });
+  },
+  zhMineShow() { const r = Z.run; r.show = true; speak(r.items[r.i].h); redraw(); },
+  zhMineRate(el) {
+    const r = Z.run; const w = r.items[r.i]; const ok = el.dataset.ok === '1';
+    if (!r.seen[w.h]) { r.seen[w.h] = true; if (ok) r.first++; }
+    if (!ok) r.items.push(w);
+    r.i++; r.show = false; redraw(); window.scrollTo(0, 0);
+  },
+  zhAlike() {
+    const m = mine(); if (!m) return;
+    const items = shuffle(m.similar.flatMap(g => g.words.flatMap(w => [w, w]).map(w => ({ w, opts: shuffle(g.words), got: null })))).slice(0, 10);
+    startRun({ kind: 'alike', items, ok: 0 });
+    setTimeout(() => { if (Z.run && Z.run.kind === 'alike') speak(Z.run.items[0].w.h); }, 350);
+  },
+  zhAlikePick(el) { const r = Z.run; const q = r.items[r.i]; if (q.got != null) return; q.got = +el.dataset.k; if (q.opts[q.got] === q.w) r.ok++; redraw(); },
+  zhAlikeNext() { const r = Z.run; r.i++; redraw(); window.scrollTo(0, 0); if (r.i < r.items.length) setTimeout(() => { if (Z.run === r) speak(r.items[r.i].w.h); }, 300); },
 
   zhDue(el) {
     const t = el.dataset.t; const ids = shuffle(dueList(t));

@@ -10,7 +10,7 @@ A note on names: a few names below (the GitHub account, file names, database nam
 
 * Repository: `yothamwolde2-dev/mph`
 * Owner: the GitHub account `yothamwolde2-dev`
-* Newest version: branch `main`. There are no other working branches. The newest release is 1.2.0 (30 December 2026).
+* Newest version: branch `main`. There are no other working branches. The newest release is 1.3.0 (31 December 2026).
 * The repository is public, on purpose (see section 2).
 
 ## 2. Privacy and secrets
@@ -89,15 +89,32 @@ Since 1.2 MPH is a study app. The menu is Today, Learning, Library and Notebook,
   * `zh_radicals.txt`: 100 radical lessons as `radical|variants|pinyin|meaning|story`.
 * Hard words today are made automatically: a word rated Red in practice goes to Hard Words (saved in his progress in Supabase, not in a file) until it is answered right again.
 
-Adding his own hard words after each practice (characters, pinyin, meaning, note): there is no file for this yet. The plan is a new source file `zh_my_words.txt` in the sources folder, one word per line as
+### 小云练习 (Xiǎoyún liànxí), Practice with Xiao Yun (since 1.3.0)
 
-`characters|pinyin|meaning|note`
+Words from Yotham's conversation practice with Xiao Yun (his personal Claude) live in their own level, apart from the HSK lists, which stay unchanged. In the app it is the top floor of Levels in the Chinese app, with two rooms: Topics and Similar words. Each topic has Hard words, Mistakes and Phrases, a Practise round (the meaning first, he says it in Chinese, then reveals). Similar words shows sound alike words side by side with pinyin, tones and meaning, and has a Test my ear round. The hard words also show in the Notebook. The name is set once, in `PRACTICE` in `js/zh.js`, so it is easy to rename.
 
-Example entry:
+The source file is `zh_my_words.txt` in the sources folder (it travels locked inside `content/_sources.bin`, never committed unlocked). Lines starting with # are comments. Two kinds of line:
 
-`打算|dǎsuan|to plan, to intend|I mix it up with 计划; 打算 is for my own plans`
+`topic|Name|汉字|pinyin` defines a topic, for example `topic|Restaurant|餐厅|cāntīng`. Topics show in the order of these lines.
 
-To make it work: unlock the sources, add the file, teach `tools/zh_build.py` to read it (list the words in a "My words" deck that also feeds Hard Words and the Notebook), rebuild, bump `coreV` in the index, and release. Never commit the unlocked file; it travels inside `content/_sources.bin`.
+`Name|section|characters|pinyin|meaning|note|hsk` adds an entry to a topic. `section` is `hard`, `mistake`, `phrase` or `similar`. Every line has exactly seven fields; leave a field empty, never drop it. Examples:
+
+`Restaurant|hard|菜单|càidān|menu|Forgot this word when ordering, 31 Dec 2026|`
+
+`Weather|mistake|今天下雨了。|Jīntiān xià yǔ le.|It rained today.|Said 今天下雨 without 了|`
+
+For `similar` lines the Name column is the group: lines with the same group are shown side by side, and a word can be in its topic and in Similar words at the same time:
+
+`超市 and 潮湿|similar|超市|chāoshì|supermarket|Tones 1 then 4: flat, then down|`
+
+`hsk` is the HSK 2.0 level. Leave it empty: the build fills it from the HSK 2.0 list when the word is on it, and shows no tag when it is not. Write a number only to override it. Always write the pinyin with tone marks; the app shows pinyin with the characters everywhere.
+
+After each practice, add his hard words, mistakes and similar words like this:
+
+1. Unlock the sources (section 8, step 1) into a folder outside the repository.
+2. Edit `zh_my_words.txt`. A new topic needs its `topic|` line first. Keep his rules: no dashes, plain notes in his words.
+3. Run `MPH_KEY=<key> python3 tools/zh_mine.py <sources folder>`. It locks `content/zh-mine.bin`, points the Chinese entry of `content/index.bin` at the new version, and relocks `content/_sources.bin`. No full build is needed. (`build_content.py` also builds it.)
+4. Release (see How to release a change). The new version number is what makes devices fetch the new index.
 
 ## 8. How a new document gets into the Library or Learning
 
@@ -134,7 +151,7 @@ No. The app itself does not call Claude or any other AI service. Claude is conne
 3. More Chinese reading: more stories and more questions per story (1.2.0 already hides the English during questions and adds word questions).
 4. One streak and a weekly summary across all languages.
 5. The Narakeet Oromo voice (section 10).
-6. Yotham's own hard words file for Chinese (section 7).
+6. Yotham's own hard words file for Chinese: done in 1.3.0 as 小云练习 (section 7).
 
 ## How to release a change
 

@@ -412,6 +412,9 @@ if __name__ == '__main__':
     sizes['zh-core'] = lock('zh-core', zcore)
     sizes['zh-strokes'] = lock('zh-strokes', zstrokes)
     print('chinese', json.dumps(zrep, ensure_ascii=False))
+    import zh_mine  # Yotham's own practice words and topics (zh_my_words.txt), kept apart from the HSK lists
+    zmine = zh_mine.build(SRC)
+    sizes['zh-mine'] = lock('zh-mine', zmine)
     sizes['book-cm1'] = lock('book-cm1', bk)
     de1 = textlevel('de_a1', 'a1', 'A1', 'de1')
     # Afaan Oromo (since 1.1.4): Foundations and Level 1 of Yotham's own standard, both open; no audio
@@ -449,6 +452,7 @@ if __name__ == '__main__':
             # Chinese since MPH 1.1: its own course (js/zh.js), HSK 2.0 levels 1 to 4 plus radicals, one data file and one stroke file
             {'id': 'zh', 'name': 'Chinese', 'native': '中文', 'voice': 'zh-CN', 'course': 'zh', 'std': 'HSK 2.0',
              'core': 'zh-core', 'coreV': 1, 'coreSize': sizes['zh-core'], 'strokes': 'zh-strokes', 'strokesV': 1, 'strokesSize': sizes['zh-strokes'],
+             'mine': 'zh-mine', 'mineV': zh_mine.version(zmine),
              'levels': [{'id': 'rad', 'name': 'Radicals'}, {'id': '1', 'name': 'HSK 1'}, {'id': '2', 'name': 'HSK 2'}, {'id': '3', 'name': 'HSK 3'}, {'id': '4', 'name': 'HSK 4'}, {'id': '5', 'name': 'HSK 5', 'locked': True}]},
             {'id': 'de', 'name': 'German', 'native': 'Deutsch', 'voice': 'de-DE',
              'ui': {'script': 'Deutsch', 'roman': None, 'recall': 'Say or write it in German', 'hear': 'Choose the word you hear', 'search': 'Search German or English', 'latin': True, 'reading': True},

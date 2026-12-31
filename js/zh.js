@@ -1,9 +1,9 @@
 // MPH Chinese (since 1.1). HSK 2.0, levels 1 to 4, plus radicals and strokes. A building with one floor per level.
 // Every word keeps a separate review history per track: v vocabulary (HSK 4), r reading, l listening, w writing (characters).
 // Progress lives in mph_doc_state as 'zh2' (merged between devices by mergeProg: each card carries `at`).
-import { esc, icon } from './core.js?v=1.2.0';
-import { peek, catalog, progress, saveProgress, unlockData } from './content.js?v=1.2.0';
-import { ZP, zhRunAfter } from './zhpages.js?v=1.2.0';
+import { esc, icon } from './core.js?v=1.3.0';
+import { peek, catalog, progress, saveProgress, unlockData } from './content.js?v=1.3.0';
+import { ZP, zhRunAfter } from './zhpages.js?v=1.3.0';
 
 export const redraw = () => window.dispatchEvent(new Event('mph:redraw'));
 export const DAY = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
@@ -246,7 +246,12 @@ export function tokPop(seg, key, level) {
 export const lockTag = () => `<span class="zh-lock">${icon('lock', 13)}Locked</span>`;
 
 // The building: one floor per level, every section open, optional or locked (2). Unlock later by changing the state here.
+// The practice level (since 1.3): words from conversation practice with Xiao Yun, kept apart from the HSK lists.
+// Its name is here only, so it is easy to rename.
+export const PRACTICE = { zh: '小云练习', p: 'Xiǎoyún liànxí', en: 'Practice with Xiao Yun' };
+export function mine() { const L = lang(); if (!L || !L.mine) return null; return peek(L.mine, L.mineV, redraw); }
 export const FLOORS = [
+  { id: 'xy', practice: true, name: PRACTICE.zh, sub: PRACTICE.p + '  ·  ' + PRACTICE.en, sections: [['practice', 'Topics', 'main'], ['similar', 'Similar words', 'open']] },
   { id: '4', name: 'HSK 4', sub: 'New words every day', sections: [['vocab', 'Vocabulary', 'main'], ['writing', 'Writing', 'open'], ['reading', 'Reading', 'locked'], ['listening', 'Listening', 'locked']] },
   { id: '3', name: 'HSK 3', sub: 'Reading is the focus', sections: [['reading', 'Reading', 'main'], ['listening', 'Listening', 'open'], ['writing', 'Writing', 'locked']] },
   { id: '2', name: 'HSK 2', sub: 'Listening is the focus', sections: [['listening', 'Listening', 'main'], ['writing', 'Writing', 'open'], ['reading', 'Reading', 'optional']] },
@@ -254,7 +259,7 @@ export const FLOORS = [
   { id: 'rad', name: 'Radicals', sub: 'The building blocks, all open', sections: [['radicals', 'Lessons', 'open'], ['strokes', 'Strokes', 'open'], ['k214', 'All 214', 'open']] }
 ];
 export function state(section, lv) { const f = FLOORS.find(x => x.id === String(lv)); const s = f && f.sections.find(x => x[0] === section); return s ? s[2] : 'locked'; }
-export const levelsFor = section => FLOORS.filter(f => f.id !== 'rad').map(f => ({ lv: +f.id, name: f.name, st: state(section, f.id) })).reverse();
+export const levelsFor = section => FLOORS.filter(f => f.id !== 'rad' && !f.practice).map(f => ({ lv: +f.id, name: f.name, st: state(section, f.id) })).reverse();
 export function pickLevel(section) {
   const ls = levelsFor(section).filter(x => x.st !== 'locked');
   const want = Z.lv[section] || (ls.find(x => x.st === 'main') || ls[0] || {}).lv;
@@ -266,7 +271,7 @@ export function zhView(parts) {
   const L = lang(); const d = data();
   const page = parts[0] || 'today';
   const tabs = [['today', 'Today'], ['building', 'Levels'], ['vocab', 'Vocabulary'], ['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['radicals', 'Radicals'], ['hard', 'Hard words'], ['saved', 'Saved'], ['progress', 'Progress']];
-  const on = ['word', 'char', 'rad', 'lesson', 'text'].includes(page) ? '' : page === 'strokes' || page === 'k214' || page === 'rule' || page === 'stroke' ? 'radicals' : page;
+  const on = ['practice', 'topic', 'similar'].includes(page) ? 'building' : ['word', 'char', 'rad', 'lesson', 'text'].includes(page) ? '' : page === 'strokes' || page === 'k214' || page === 'rule' || page === 'stroke' ? 'radicals' : page;
   setTimeout(() => { const t = document.querySelector('.lx-tab.on'), row = t && t.parentElement; if (row && row.scrollWidth > row.clientWidth) row.scrollLeft = t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2; }, 0);
   let body;
   if (!L || !d) body = `<div class="lx-wait">${icon('learning', 22)}<span>Opening the Chinese course</span></div>`;

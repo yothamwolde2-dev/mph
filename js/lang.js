@@ -1,8 +1,8 @@
 // MPH Languages: Chinese (own app in zh.js), German (A1), Afaan Oromo (Foundations and Level 1).
 // Each language says in the catalog how its screens are labelled (ui) and which device voice reads it (voice).
 // Flashcards with spaced repetition, dialogs with audio, listening drills, grammar, words.
-import { esc, icon } from './core.js?v=1.2.0';
-import { catalog, peek, progress, saveProgress } from './content.js?v=1.2.0';
+import { esc, icon } from './core.js?v=1.3.0';
+import { catalog, peek, progress, saveProgress } from './content.js?v=1.3.0';
 
 const redraw = () => window.dispatchEvent(new Event('mph:redraw'));
 const toast = (t, undo) => window.dispatchEvent(new CustomEvent('mph:toast', { detail: { text: t, undo } }));

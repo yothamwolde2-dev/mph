@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0, 31 December 2026
+
+* Chinese: a new level 小云练习 (Xiǎoyún liànxí), Practice with Xiao Yun, at the top of Levels, kept apart from the HSK lists. Topics (Restaurant, Shopping, Weather, General), each with Hard words, Mistakes and Phrases and a Practise round, plus Similar words: sound alike pairs side by side with a Test my ear round.
+* The practice words come from a new source file `zh_my_words.txt`, locked into `content/zh-mine.bin` by `tools/zh_mine.py`. HSK levels are filled from the HSK 2.0 list. The hard words also show in the Notebook.
+* The one file copy in `dist/` was not rebuilt for this release (no esbuild here); it is still 1.2.0.
+
 ## 1.2.0, 30 December 2026
 
 * MPH is now a study app. The menu is Today, Learning, Library and Notebook, with Settings at the bottom. Projects, Plan, the mind map and the calendar are gone from the menu; their data stays in the workspace untouched, and old links lead to Today.
